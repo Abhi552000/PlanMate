@@ -422,3 +422,41 @@ export const TASK_MODAL_TEXTS = {
   BTN_CREATE_ISSUE: "Create Issue",
 };
 
+
+export const AUDIT_TYPES = [
+  { label: "All Activities", value: "all" },
+  { label: "Ticket Created", value: "ticket_created" },
+  { label: "Ticket Updated", value: "ticket_updated" },
+  { label: "Ticket Assigned", value: "ticket_assigned" },
+  { label: "Ticket Deleted", value: "ticket_deleted" },
+  { label: "Comment Added", value: "comment_added" },
+  { label: "Worklog Added", value: "worklog_added" },
+  { label: "Role Assigned", value: "role_assigned" },
+  { label: "Bulk Role Assigned", value: "bulk_role_assigned" },
+  { label: "Role Created", value: "role_created" },
+  { label: "Role Updated", value: "role_updated" },
+  { label: "Role Deleted", value: "role_deleted" },
+];
+
+export const AUDIT_LOGS_TEXTS = {
+  TITLE: "Audit Logs",
+  SUBTITLE: "Track all organization activity and generate reports (up to 1 month)",
+  ERR_DATE_ORDER: "From date cannot be after To date",
+  ERR_DATE_MAX_RANGE: "Date range cannot exceed 1 month (31 days)",
+  ERR_FETCH_FAILED: "Failed to load audit logs",
+  INFO_NO_LOGS_EXPORT: "No audit logs to export",
+  EXPORT_EXCEL: "Export Excel",
+  EXPORT_PDF: "Export PDF",
+  FILTER_AUDIT_TYPE: "Audit Type",
+  FILTER_FROM_DATE: "From Date",
+  FILTER_TO_DATE: "To Date",
+  FILTER_SEARCH: "Search",
+  FILTER_SEARCH_PLACEHOLDER: "Filter by actor, target, or details...",
+  EMPTY_MESSAGE: "No audit logs found. Try adjusting the audit type, date range, or search filter.",
+  COL_DATE_TIME: "Date & Time",
+  COL_ACTOR: "Actor",
+  COL_AUDIT_TYPE: "Audit Type",
+  COL_TARGET: "Target",
+  COL_DETAILS: "Details",
+  CSV_HEADERS: ["Date & Time", "Actor", "Actor Email", "Audit Type", "Target", "Details"],
+};

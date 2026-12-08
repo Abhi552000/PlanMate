@@ -4,6 +4,7 @@ import {
   ListChecks,
   Home as HomeIcon,
   Flame,
+  Zap,
   Edit2,
   Calendar,
   BarChart2,
@@ -43,7 +44,7 @@ export const DEFAULT_TASK = {
 export const menuItems = [
   { text: "Dashboard", path: "/", icon: <Home className="w-5 h-5" /> },
   { text: "Backlog", path: "/backlog", icon: <ListChecks className="w-5 h-5" /> },
-  { text: "Active Sprint", path: "/active-sprint", icon: <Flame className="w-5 h-5" /> },
+  { text: "Active Sprint", path: "/active-sprint", icon: <Zap className="w-5 h-5" /> },
   { text: "Calendar", path: "/calendar", icon: <Calendar className="w-5 h-5" /> },
   { text: "Reports", path: "/reports", icon: <BarChart2 className="w-5 h-5" /> },
 ];

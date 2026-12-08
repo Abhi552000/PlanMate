@@ -97,6 +97,9 @@ PlanMate adopts a decoupled client-server architecture with a **React 19 + TypeS
 - **Donut Breakdowns**: Interactive breakdown by Status, Issue Type, and Assignee.
 - **Delivery Trends**: Completion throughput, issue creation trends, and lead time vs. cycle time comparison.
 - **Drilldown Work Item Table**: Searchable, filterable work items table with CSV export and slide-over task inspector drawer.
+- **Time Tracking & Weekly Target Summary**: Role-gated time logs (`timeTracking.viewOwn` vs `timeTracking.viewAll`) so members only see their own logs while admins can view and export all team logs, plus a weekly logged-hours target bar.
+- **Team Workload & Capacity View**: Paginated, searchable member workload table (assigned, completed, story points, estimated vs. logged hours, completion %) with Excel (CSV) and PDF export.
+- **Sprint Velocity Report**: Paginated, status-filterable sprint velocity table (planned vs. completed story points, velocity %) with Excel (CSV) and PDF export.
 
 ### 7. 💳 Multi-Tier Subscription, Plans & Billing Engine
 - **Flexible Plans**: Starter, Growth, and Scale plans with monthly/yearly billing toggle (including 20% annual discount).
@@ -117,6 +120,9 @@ PlanMate adopts a decoupled client-server architecture with a **React 19 + TypeS
 
 ### 9. 🏢 Multi-Tenant Organization & Role-Based Access Control (RBAC)
 - **Role Hierarchy**: System Administrator (`system_admin`), Organization Administrator (`org-admin`), and Member (`member`).
+- **Custom Roles & Granular Permissions**: Configurable permissions per role (`tickets`, `boards`, `sprints`, `team`, `settings`, `roles`, `timeTracking`, `auditLogs`) with permission-aware UI hiding.
+- **Bulk Role Assignment**: Multi-select checkboxes and inline bulk role assignment bar in the Organization Admin team table.
+- **Organization-Wide Audit Logs**: Admin-only `/audit-logs` page tracking ticket, worklog, and role activities across the organization with Audit Type, From/To Date (max 1-month range), search filter, backend pagination, and Excel/PDF export.
 - **Custom Workflows**: Define and manage custom task statuses per organization.
 - **Member Onboarding**: Organization signup, member invitation, user activation/deactivation.
 

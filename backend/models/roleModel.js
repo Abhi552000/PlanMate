@@ -34,6 +34,14 @@ const permissionsSchema = new mongoose.Schema(
       view: { type: Boolean, default: false },
       manage: { type: Boolean, default: false },
     },
+    timeTracking: {
+      viewOwn: { type: Boolean, default: true },
+      viewAll: { type: Boolean, default: false },
+    },
+    auditLogs: {
+      view: { type: Boolean, default: false },
+      export: { type: Boolean, default: false },
+    },
   },
   { _id: false }
 );

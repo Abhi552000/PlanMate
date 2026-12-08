@@ -162,3 +162,5 @@ export const generateCalendarDays = (currentYear: number, currentMonth: number) 
 
   return days;
 };
+
+export const formatDateInput = (d: Date): string => d.toISOString().split("T")[0];

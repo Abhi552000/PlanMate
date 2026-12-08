@@ -38,6 +38,9 @@ const CalendarViewPage = lazy(() =>
 );
 const ReportsPage = lazy(() => import("../pages/reports/ReportsPage"));
 const RoleManagementPage = lazy(() => import("../pages/org-admin/RoleManagementPage"));
+const AuditLogsPage = lazy(() =>
+  import("../pages/org-admin/AuditLogsPage").then((m) => ({ default: m.AuditLogsPage }))
+);
 
 import { PublicRoute } from "./PublicRoute";
 import { ProtectedRoute } from "./ProtectedRoute";
@@ -103,6 +106,7 @@ export const AppRoutes: React.FC = () => {
         <Route path={ROUTES.SUBSCRIPTION} element={<PlansBillingPage />} />
         <Route path={ROUTES.WORKSPACE_SETTINGS} element={<WorkspaceSettings />} />
         <Route path={ROUTES.ROLES} element={<RoleManagementPage />} />
+        <Route path="/audit-logs" element={<AuditLogsPage />} />
         <Route path={ROUTES.BACKLOG} element={<Backlog />} />
         <Route path={ROUTES.ACTIVE_SPRINT} element={<ActiveSprint />} />
         <Route path={ROUTES.CALENDAR} element={<CalendarViewPage />} />

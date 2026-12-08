@@ -132,19 +132,10 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
   return (
     <div className="space-y-6 w-full font-sans pb-10">
       {/* Title Header */}
-      <div className="border-b border-slate-200/80 dark:border-slate-800/80 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-            Sprint & Workload Analytics
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Analyzing {metrics.totalCount} active tasks across your current filters.
-          </p>
-        </div>
-        <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/50 px-3 py-1 rounded-full border border-sky-200/70 dark:border-sky-800/60 self-start sm:self-auto flex items-center gap-1.5 shadow-2xs">
-          <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
-          Live Filter Synced
-        </span>
+      <div className="border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+          Sprint & Workload Analytics
+        </h2>
       </div>
 
       {/* Visual Analytics Header Cards */}

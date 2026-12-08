@@ -19,13 +19,15 @@ import { ReportTrendsSection } from "./components/ReportTrendsSection";
 import { ReportWorkItemTable } from "./components/ReportWorkItemTable";
 import { ReportWorkItemDrawer } from "./components/ReportWorkItemDrawer";
 import { ReportTimeTrackingView } from "./components/ReportTimeTrackingView";
+import { ReportWorkloadView } from "./components/ReportWorkloadView";
+import { ReportVelocityView } from "./components/ReportVelocityView";
 
 export const ReportsPage: React.FC = () => {
   const { tasks, refreshTasks, loading } = useOutletContext<DashboardContext>();
   const navigate = useNavigate();
 
   const [timeframe, setTimeframe] = useState<"all" | "30d" | "7d">("all");
-  const [activeReportTab, setActiveReportTab] = useState<"metrics" | "timetracking">("metrics");
+  const [activeReportTab, setActiveReportTab] = useState<"metrics" | "timetracking" | "workload" | "velocity">("metrics");
   const [reportTasks, setReportTasks] = useState<ITask[]>([]);
   const [loadingReport, setLoadingReport] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -281,6 +283,30 @@ export const ReportsPage: React.FC = () => {
           <Clock className="w-3.5 h-3.5" />
           Time Tracking
         </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveReportTab("workload")}
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all relative cursor-pointer ${
+            activeReportTab === "workload"
+              ? "text-sky-600 dark:text-sky-400 after:absolute after:bottom-[-5px] after:left-0 after:right-0 after:h-0.5 after:bg-sky-500"
+              : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          }`}
+        >
+          Workload
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveReportTab("velocity")}
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all relative cursor-pointer ${
+            activeReportTab === "velocity"
+              ? "text-sky-600 dark:text-sky-400 after:absolute after:bottom-[-5px] after:left-0 after:right-0 after:h-0.5 after:bg-sky-500"
+              : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          }`}
+        >
+          Velocity
+        </button>
       </div>
 
       {activeReportTab === "metrics" ? (
@@ -312,6 +338,10 @@ export const ReportsPage: React.FC = () => {
             onSelectTask={(task) => navigate(`/task/${task._id}`)}
           />
         </>
+      ) : activeReportTab === "workload" ? (
+        <ReportWorkloadView tasks={reportTasks} />
+      ) : activeReportTab === "velocity" ? (
+        <ReportVelocityView tasks={reportTasks} />
       ) : (
         <ReportTimeTrackingView
           timeframe={timeframe}

@@ -31,6 +31,14 @@ export interface IRolePermissions {
     view: boolean;
     manage: boolean;
   };
+  timeTracking?: {
+    viewOwn: boolean;
+    viewAll: boolean;
+  };
+  auditLogs?: {
+    view: boolean;
+    export: boolean;
+  };
 }
 
 export interface IRole {
@@ -43,4 +51,14 @@ export interface IRole {
   assignedUserCount?: number;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface IAuditLog {
+  _id: string;
+  actor?: { _id?: string; name?: string; email?: string };
+  action: string;
+  targetType?: string;
+  targetName?: string;
+  details?: string;
+  createdAt: string;
 }

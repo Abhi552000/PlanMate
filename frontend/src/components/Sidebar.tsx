@@ -14,6 +14,7 @@ import {
   Moon,
   Lock,
   ShieldCheck,
+  ClipboardList,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { SidebarProps } from "../types";
@@ -82,11 +83,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <Users className="w-5 h-5" />
               </div>
               <span
-                className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
-                  collapsedMode
-                    ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
-                    : "max-w-[150px] opacity-100 translate-x-0 ml-3"
-                }`}
+                className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsedMode
+                  ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
+                  : "max-w-[150px] opacity-100 translate-x-0 ml-3"
+                  }`}
               >
                 System Admin Panel
               </span>
@@ -124,11 +124,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                 {icon}
               </div>
               <span
-                className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
-                  collapsedMode
-                    ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
-                    : "max-w-[150px] opacity-100 translate-x-0 ml-3"
-                }`}
+                className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsedMode
+                  ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
+                  : "max-w-[150px] opacity-100 translate-x-0 ml-3"
+                  }`}
               >
                 {text}
               </span>
@@ -168,11 +167,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                   <Users className="w-5 h-5" />
                 </div>
                 <span
-                  className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
-                    collapsedMode
-                      ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
+                  className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsedMode
+                    ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
                     : "max-w-[150px] opacity-100 translate-x-0 ml-3"
-                  }`}
+                    }`}
                 >
                   Manage Team
                 </span>
@@ -196,8 +194,8 @@ const Sidebar: React.FC<SidebarProps> = ({
                     isExpired
                       ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 font-medium border border-amber-500/30"
                       : isActive
-                      ? "bg-sky-50 dark:bg-slate-800/80 text-sky-600 dark:text-sky-400 font-semibold border-l-[3px] border-sky-500 pl-[7px]"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/50",
+                        ? "bg-sky-50 dark:bg-slate-800/80 text-sky-600 dark:text-sky-400 font-semibold border-l-[3px] border-sky-500 pl-[7px]"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/50",
                   ].join(" ")
                 }
                 onClick={() => isMobile && setMobileOpen(false)}
@@ -206,11 +204,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                   <CreditCard className="w-5 h-5" />
                 </div>
                 <span
-                  className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
-                    collapsedMode
-                      ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
-                      : "max-w-[150px] opacity-100 translate-x-0 ml-3"
-                  }`}
+                  className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsedMode
+                    ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
+                    : "max-w-[150px] opacity-100 translate-x-0 ml-3"
+                    }`}
                 >
                   Plans & Billing
                 </span>
@@ -249,11 +246,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                   <Building className="w-5 h-5" />
                 </div>
                 <span
-                  className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
-                    collapsedMode
-                      ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
-                      : "max-w-[150px] opacity-100 translate-x-0 ml-3"
-                  }`}
+                  className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsedMode
+                    ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
+                    : "max-w-[150px] opacity-100 translate-x-0 ml-3"
+                    }`}
                 >
                   Workspace Settings
                 </span>
@@ -286,11 +282,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <span
-                  className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
-                    collapsedMode
-                      ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
-                      : "max-w-[150px] opacity-100 translate-x-0 ml-3"
-                  }`}
+                  className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsedMode
+                    ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
+                    : "max-w-[150px] opacity-100 translate-x-0 ml-3"
+                    }`}
                 >
                   Roles & Permissions
                 </span>
@@ -305,6 +300,38 @@ const Sidebar: React.FC<SidebarProps> = ({
                 )}
               </NavLink>
             </li>
+            <li>
+              <NavLink
+                to="/audit-logs"
+                className={({ isActive }) =>
+                  [
+                    "group relative flex items-center h-10 px-2.5 rounded-lg transition-colors overflow-hidden",
+                    isExpired ? "opacity-60 hover:opacity-80" : "",
+                    isActive
+                      ? "bg-sky-50 dark:bg-slate-800/80 text-sky-600 dark:text-sky-400 font-semibold border-l-[3px] border-sky-500 pl-[7px]"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/50",
+                  ].join(" ")
+                }
+                onClick={() => isMobile && setMobileOpen(false)}
+              >
+                <div className="w-6 h-6 shrink-0 flex items-center justify-center text-sky-500 transition-transform duration-200 group-hover:scale-110">
+                  <ClipboardList className="w-5 h-5" />
+                </div>
+                <span
+                  className={`whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsedMode
+                    ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
+                    : "max-w-[150px] opacity-100 translate-x-0 ml-3"
+                    }`}
+                >
+                  Audit Logs
+                </span>
+                {collapsedMode && (
+                  <div className="pointer-events-none fixed left-[68px] px-2.5 py-1 rounded-md bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium whitespace-nowrap shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-50 flex items-center gap-1.5">
+                    <span>Audit Logs</span>
+                  </div>
+                )}
+              </NavLink>
+            </li>
           </>
         )}
       </ul>
@@ -315,28 +342,16 @@ const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* DESKTOP COLLAPSIBLE SIDEBAR */}
       <aside
-        className={`hidden lg:flex flex-col fixed top-[52px] left-0 h-[calc(100vh-52px)] ${
-          isCollapsed ? "w-16" : "w-60"
-        } bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-xs z-30 transition-[width] duration-300 ease-in-out overflow-hidden`}
+        className={`hidden lg:flex flex-col fixed top-[52px] left-0 h-[calc(100vh-52px)] ${isCollapsed ? "w-16" : "w-60"
+          } bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-xs z-30 transition-[width] duration-300 ease-in-out overflow-hidden`}
       >
         {/* Industry standard Header Row with Inside Collapse Button (Figma / Jira / Linear style) */}
         {onToggleCollapse && (
-          <div className="h-12 px-3 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 shrink-0">
-            <div
-              className={`flex items-center gap-2 overflow-hidden transition-all duration-300 ${
-                isCollapsed ? "max-w-0 opacity-0" : "max-w-[140px] opacity-100"
-              }`}
-            >
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400 truncate">
-                Navigation
-              </span>
-            </div>
-
+          <div className="h-12 px-3 flex items-center justify-end border-b border-slate-100 dark:border-slate-800 shrink-0">
             <button
               onClick={onToggleCollapse}
-              className={`p-1.5 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer ${
-                isCollapsed ? "mx-auto" : "ml-auto"
-              }`}
+              className={`p-1.5 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer ${isCollapsed ? "mx-auto" : "ml-auto"
+                }`}
               title={isCollapsed ? "Expand sidebar ( [ )" : "Collapse sidebar ( [ )"}
               aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >

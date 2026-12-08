@@ -23,6 +23,7 @@ export interface ISubtask {
   priority?: string;
   dueDate?: string | Date;
   storyPoints?: number;
+  blockedBy?: any[];
   issueType?: string;
 }
 
@@ -77,6 +78,7 @@ export interface ITask {
   createdAt?: string | Date;
   updatedAt?: string | Date;
   storyPoints?: number;
+  blockedBy?: any[];
   originalEstimate?: number;
   timeLogged?: number;
   workLogs?: IWorkLog[];

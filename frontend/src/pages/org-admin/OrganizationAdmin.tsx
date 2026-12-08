@@ -266,6 +266,18 @@ const OrganizationAdmin = () => {
     setRemarkModalOpen(true);
   };
 
+  const handleBulkAssignRole = async (userIds: string[], roleId: string | null) => {
+    try {
+      const res = await roleService.bulkAssignUserRoles(userIds, roleId);
+      if (res.success) {
+        toast.success(res.message || "Roles updated");
+        await fetchTeamUsers(currentPage, selectedStatus, selectedRole, debouncedSearch);
+      }
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Failed to bulk assign roles");
+    }
+  };
+
   if (loading) {
     return (
       <div className="w-full space-y-6 font-sans animate-pulse select-none">
@@ -340,6 +352,7 @@ const OrganizationAdmin = () => {
         onResetFilters={handleResetFilters}
         availableRoles={availableRoles}
         onAssignRole={handleAssignRole}
+        onBulkAssignRole={handleBulkAssignRole}
       />
 
       <InspectingUserModal

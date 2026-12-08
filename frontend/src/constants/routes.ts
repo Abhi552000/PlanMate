@@ -78,5 +78,7 @@ export const API_ROUTES = {
     BASE: "/api/roles",
     BY_ID: (id: string) => `/api/roles/${id}`,
     ASSIGN: (userId: string) => `/api/roles/assign/${userId}`,
+    BULK_ASSIGN: "/api/roles/bulk-assign",
+    AUDIT_LOGS: "/api/roles/audit-logs",
   },
 };

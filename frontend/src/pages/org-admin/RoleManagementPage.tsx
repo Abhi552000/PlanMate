@@ -59,6 +59,18 @@ const RESOURCES: ResourceRow[] = [
     description: "Custom role creation and permissions",
     actions: { view: "view", edit: "manage" },
   },
+  {
+    key: "timeTracking",
+    label: "Time Tracker",
+    description: "Time logs and worklog visibility",
+    actions: { view: "viewOwn", edit: "viewAll" },
+  },
+  {
+    key: "auditLogs",
+    label: "Audit Logs",
+    description: "Activity logs, filtering, and report exports",
+    actions: { view: "view", edit: "export" },
+  },
 ];
 
 export const RoleManagementPage: React.FC = () => {
@@ -133,6 +145,8 @@ export const RoleManagementPage: React.FC = () => {
         team: { invite: true, view: true, approve: true, remove: true },
         settings: { view: true, edit: true },
         roles: { view: true, manage: true },
+        timeTracking: { viewOwn: true, viewAll: true },
+        auditLogs: { view: true, export: true },
       });
     } else if (type === "none") {
       setPermissions({
@@ -142,6 +156,8 @@ export const RoleManagementPage: React.FC = () => {
         team: { invite: false, view: true, approve: false, remove: false },
         settings: { view: false, edit: false },
         roles: { view: false, manage: false },
+        timeTracking: { viewOwn: false, viewAll: false },
+        auditLogs: { view: false, export: false },
       });
     } else if (type === "member") {
       setPermissions({
@@ -151,6 +167,8 @@ export const RoleManagementPage: React.FC = () => {
         team: { invite: false, view: true, approve: false, remove: false },
         settings: { view: false, edit: false },
         roles: { view: false, manage: false },
+        timeTracking: { viewOwn: true, viewAll: false },
+        auditLogs: { view: false, export: false },
       });
     }
   };
@@ -314,11 +332,10 @@ export const RoleManagementPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => selectRole(r)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
-                  isSelected
-                    ? "bg-sky-500 text-white shadow-2xs"
-                    : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
-                }`}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${isSelected
+                  ? "bg-sky-500 text-white shadow-2xs"
+                  : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
+                  }`}
               >
                 {r.name}
               </button>
@@ -356,20 +373,7 @@ export const RoleManagementPage: React.FC = () => {
                     {selectedRole.name} Role
                   </h3>
                 )}
-                {selectedRole.isSystemDefault && (
-                  <span className="px-2 py-0.5 text-[10px] font-semibold uppercase bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded">
-                    Default
-                  </span>
-                )}
               </div>
-              <input
-                type="text"
-                value={roleDesc}
-                disabled={isAdmin}
-                onChange={(e) => setRoleDesc(e.target.value)}
-                placeholder="Add role description..."
-                className="w-full text-xs text-gray-500 dark:text-gray-400 bg-transparent mt-1 focus:outline-none focus:text-gray-700 dark:focus:text-gray-200"
-              />
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
@@ -389,7 +393,7 @@ export const RoleManagementPage: React.FC = () => {
                     onClick={() => handlePreset("member")}
                     className="hover:underline text-sky-600 dark:text-sky-400 cursor-pointer"
                   >
-                    Default
+                    Member
                   </button>
                   <span>|</span>
                   <button
@@ -438,15 +442,13 @@ export const RoleManagementPage: React.FC = () => {
                       type="button"
                       disabled={isAdmin}
                       onClick={() => handleToggle(res.key, actionName)}
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:cursor-not-allowed ${
-                        isEnabled ? "bg-sky-500" : "bg-slate-200 dark:bg-slate-700"
-                      }`}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:cursor-not-allowed ${isEnabled ? "bg-sky-500" : "bg-slate-200 dark:bg-slate-700"
+                        }`}
                       aria-label={`${res.label} ${actionName}`}
                     >
                       <span
-                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                          isEnabled ? "translate-x-4" : "translate-x-0"
-                        }`}
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${isEnabled ? "translate-x-4" : "translate-x-0"
+                          }`}
                       />
                     </button>
                   );
@@ -460,9 +462,6 @@ export const RoleManagementPage: React.FC = () => {
                     <td className="py-3.5 px-5">
                       <div className="font-semibold text-gray-900 dark:text-white">
                         {res.label}
-                      </div>
-                      <div className="text-[11px] text-gray-400 dark:text-gray-500">
-                        {res.description}
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-center">
