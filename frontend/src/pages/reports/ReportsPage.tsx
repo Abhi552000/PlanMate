@@ -3,6 +3,8 @@ import { useOutletContext, useNavigate } from "react-router-dom";
 import { BarChart2, RefreshCw, Layers, Clock } from "lucide-react";
 import { DashboardContext, ITask } from "../../types";
 import { taskService } from "../../services/taskService";
+import { useAuth } from "../../context/AuthContext";
+import { hasPermission } from "../../utils/permissions";
 import {
   calculateReportKPIs,
   getWorkItemsByStatus,
@@ -32,10 +34,10 @@ export const ReportsPage: React.FC = () => {
   const [loadingReport, setLoadingReport] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const currentUser = useMemo(() => {
-    const s = localStorage.getItem("currentUser");
-    return s ? JSON.parse(s) : null;
-  }, []);
+  const { currentUser } = useAuth();
+  const canViewTimeTracking = hasPermission(currentUser, "timeTracking", "viewOwn");
+  const canViewWorkload = hasPermission(currentUser, "workload", "view");
+  const canViewVelocity = hasPermission(currentUser, "velocity", "view");
 
   const totalOrgWorkLogs = useMemo(
     () => reportTasks.reduce((sum, t) => sum + (t.workLogs?.length || 0), 0),
@@ -234,11 +236,10 @@ export const ReportsPage: React.FC = () => {
               <button
                 key={t}
                 onClick={() => setTimeframe(t)}
-                className={`px-2.5 py-1 rounded-md font-medium capitalize transition-colors cursor-pointer ${
-                  timeframe === t
-                    ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-xs"
-                    : "text-gray-500 hover:text-gray-900 dark:hover:text-gray-200"
-                }`}
+                className={`px-2.5 py-1 rounded-md font-medium capitalize transition-colors cursor-pointer ${timeframe === t
+                  ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-xs"
+                  : "text-gray-500 hover:text-gray-900 dark:hover:text-gray-200"
+                  }`}
               >
                 {t === "all" ? "All Time" : `Last ${t.replace("d", " days")}`}
               </button>
@@ -261,52 +262,57 @@ export const ReportsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveReportTab("metrics")}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all relative cursor-pointer ${
-            activeReportTab === "metrics"
-              ? "text-sky-600 dark:text-sky-400 after:absolute after:bottom-[-5px] after:left-0 after:right-0 after:h-0.5 after:bg-sky-500"
-              : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-          }`}
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all relative cursor-pointer ${activeReportTab === "metrics"
+            ? "text-sky-600 dark:text-sky-400 after:absolute after:bottom-[-5px] after:left-0 after:right-0 after:h-0.5 after:bg-sky-500"
+            : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            }`}
         >
           <BarChart2 className="w-3.5 h-3.5" />
           Overview
         </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveReportTab("timetracking")}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all relative cursor-pointer ${
-            activeReportTab === "timetracking"
-              ? "text-sky-600 dark:text-sky-400 after:absolute after:bottom-[-5px] after:left-0 after:right-0 after:h-0.5 after:bg-sky-500"
-              : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-          }`}
-        >
-          <Clock className="w-3.5 h-3.5" />
-          Time Tracking
-        </button>
+        {canViewTimeTracking && (
+          <button
+            type="button"
+            onClick={() => setActiveReportTab("timetracking")}
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all relative cursor-pointer ${
+              activeReportTab === "timetracking"
+                ? "text-sky-600 dark:text-sky-400 after:absolute after:bottom-[-5px] after:left-0 after:right-0 after:h-0.5 after:bg-sky-500"
+                : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            Time Tracking
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => setActiveReportTab("workload")}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all relative cursor-pointer ${
-            activeReportTab === "workload"
-              ? "text-sky-600 dark:text-sky-400 after:absolute after:bottom-[-5px] after:left-0 after:right-0 after:h-0.5 after:bg-sky-500"
-              : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-          }`}
-        >
-          Workload
-        </button>
+        {canViewWorkload && (
+          <button
+            type="button"
+            onClick={() => setActiveReportTab("workload")}
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all relative cursor-pointer ${
+              activeReportTab === "workload"
+                ? "text-sky-600 dark:text-sky-400 after:absolute after:bottom-[-5px] after:left-0 after:right-0 after:h-0.5 after:bg-sky-500"
+                : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            }`}
+          >
+            Workload
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => setActiveReportTab("velocity")}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all relative cursor-pointer ${
-            activeReportTab === "velocity"
-              ? "text-sky-600 dark:text-sky-400 after:absolute after:bottom-[-5px] after:left-0 after:right-0 after:h-0.5 after:bg-sky-500"
-              : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-          }`}
-        >
-          Velocity
-        </button>
+        {canViewVelocity && (
+          <button
+            type="button"
+            onClick={() => setActiveReportTab("velocity")}
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all relative cursor-pointer ${
+              activeReportTab === "velocity"
+                ? "text-sky-600 dark:text-sky-400 after:absolute after:bottom-[-5px] after:left-0 after:right-0 after:h-0.5 after:bg-sky-500"
+                : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            }`}
+          >
+            Velocity
+          </button>
+        )}
       </div>
 
       {activeReportTab === "metrics" ? (
@@ -338,10 +344,10 @@ export const ReportsPage: React.FC = () => {
             onSelectTask={(task) => navigate(`/task/${task._id}`)}
           />
         </>
-      ) : activeReportTab === "workload" ? (
-        <ReportWorkloadView tasks={reportTasks} />
-      ) : activeReportTab === "velocity" ? (
-        <ReportVelocityView tasks={reportTasks} />
+      ) : activeReportTab === "workload" && canViewWorkload ? (
+        <ReportWorkloadView timeframe={timeframe} />
+      ) : activeReportTab === "velocity" && canViewVelocity ? (
+        <ReportVelocityView timeframe={timeframe} />
       ) : (
         <ReportTimeTrackingView
           timeframe={timeframe}

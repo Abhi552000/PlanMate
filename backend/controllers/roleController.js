@@ -19,6 +19,10 @@ export const seedDefaultRolesIfNeeded = async (organizationId) => {
         team: { invite: true, view: true, approve: true, remove: true },
         settings: { view: true, edit: true },
         roles: { view: true, manage: true },
+        timeTracking: { viewOwn: true, viewAll: true },
+        auditLogs: { view: true, export: true },
+        workload: { view: true },
+        velocity: { view: true },
       },
     });
 
@@ -34,6 +38,10 @@ export const seedDefaultRolesIfNeeded = async (organizationId) => {
         team: { invite: false, view: true, approve: false, remove: false },
         settings: { view: false, edit: false },
         roles: { view: false, manage: false },
+        timeTracking: { viewOwn: true, viewAll: false },
+        auditLogs: { view: false, export: false },
+        workload: { view: false },
+        velocity: { view: false },
       },
     });
 
@@ -49,6 +57,10 @@ export const seedDefaultRolesIfNeeded = async (organizationId) => {
         team: { invite: false, view: true, approve: false, remove: false },
         settings: { view: false, edit: false },
         roles: { view: false, manage: false },
+        timeTracking: { viewOwn: true, viewAll: false },
+        auditLogs: { view: false, export: false },
+        workload: { view: false },
+        velocity: { view: false },
       },
     });
 

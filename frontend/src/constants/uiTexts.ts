@@ -460,3 +460,31 @@ export const AUDIT_LOGS_TEXTS = {
   COL_DETAILS: "Details",
   CSV_HEADERS: ["Date & Time", "Actor", "Actor Email", "Audit Type", "Target", "Details"],
 };
+
+export const WORKLOAD_REPORT_TEXTS = {
+  TITLE: "Team Workload",
+  SEARCH_PLACEHOLDER: "Search member...",
+  EMPTY_MESSAGE: "No workload data found for the selected filters.",
+  ERR_FETCH: "Failed to load team workload",
+  BTN_EXCEL: "Excel",
+  BTN_PDF: "PDF",
+  HEADERS: ["Member", "Assigned", "Completed", "Story Points", "Est. Hours", "Logged Hours", "Completion"],
+  CSV_HEADERS: ["Member", "Assigned", "Completed", "Story Points", "Est. Hours", "Logged Hours", "Completion %"],
+};
+
+export const VELOCITY_REPORT_TEXTS = {
+  TITLE: "Sprint Velocity",
+  SEARCH_PLACEHOLDER: "Search sprint...",
+  EMPTY_MESSAGE: "No sprint velocity data found for the selected filters.",
+  ERR_FETCH: "Failed to load sprint velocity",
+  BTN_EXCEL: "Excel",
+  BTN_PDF: "PDF",
+  HEADERS: ["Sprint", "Status", "Tasks", "Completed", "Planned Points", "Completed Points", "Velocity %"],
+  STATUS_OPTIONS: [
+    { label: "All Statuses", value: "all" },
+    { label: "Active", value: "active" },
+    { label: "Completed", value: "completed" },
+    { label: "Planned", value: "planned" },
+    { label: "Backlog", value: "backlog" },
+  ],
+};

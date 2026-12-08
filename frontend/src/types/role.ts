@@ -39,6 +39,12 @@ export interface IRolePermissions {
     view: boolean;
     export: boolean;
   };
+  workload?: {
+    view: boolean;
+  };
+  velocity?: {
+    view: boolean;
+  };
 }
 
 export interface IRole {

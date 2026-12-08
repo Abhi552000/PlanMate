@@ -16,6 +16,8 @@ import {
   getUserWorklogSummaries,
   getUserDetailedWorklogs,
   exportWorklogs,
+  getWorkloadReport,
+  getVelocityReport,
   linkTask,
   unlinkTask,
 } from "../controllers/taskContoller.js";
@@ -28,6 +30,8 @@ taskRouter.route("/gp/analytics").get(checkPermission("tickets", "view"), getTas
 taskRouter.route("/gp/worklogs/users").get(checkPermission("timeTracking", "viewOwn"), getUserWorklogSummaries);
 taskRouter.route("/gp/worklogs/users/:userId").get(checkPermission("timeTracking", "viewOwn"), getUserDetailedWorklogs);
 taskRouter.route("/gp/worklogs/export").get(checkPermission("timeTracking", "viewOwn"), exportWorklogs);
+taskRouter.route("/gp/reports/workload").get(checkPermission("workload", "view"), getWorkloadReport);
+taskRouter.route("/gp/reports/velocity").get(checkPermission("velocity", "view"), getVelocityReport);
 
 taskRouter
   .route("/gp")

@@ -318,16 +318,20 @@ const Sidebar: React.FC<SidebarProps> = ({
                   <ClipboardList className="w-5 h-5" />
                 </div>
                 <span
-                  className={`whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsedMode
+                  className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsedMode
                     ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
                     : "max-w-[150px] opacity-100 translate-x-0 ml-3"
                     }`}
                 >
                   Audit Logs
                 </span>
+                {isExpired && !collapsedMode && (
+                  <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 ml-auto shrink-0" />
+                )}
                 {collapsedMode && (
                   <div className="pointer-events-none fixed left-[68px] px-2.5 py-1 rounded-md bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium whitespace-nowrap shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-50 flex items-center gap-1.5">
                     <span>Audit Logs</span>
+                    {isExpired && <Lock className="w-3 h-3 text-amber-400" />}
                   </div>
                 )}
               </NavLink>

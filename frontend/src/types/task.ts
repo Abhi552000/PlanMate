@@ -237,3 +237,24 @@ export interface CommentsSectionProps {
   onDeleteComment: (commentId: string) => void;
   members: any[];
 }
+
+export interface IWorkloadRow {
+  id: string;
+  name: string;
+  email?: string;
+  assigned: number;
+  completed: number;
+  storyPoints: number;
+  estimatedHours: number;
+  loggedHours: number;
+}
+
+export interface IVelocityRow {
+  id: string;
+  name: string;
+  status: string;
+  totalTasks: number;
+  completedTasks: number;
+  plannedPoints: number;
+  completedPoints: number;
+}
