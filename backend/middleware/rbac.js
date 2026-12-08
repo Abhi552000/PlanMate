@@ -25,6 +25,8 @@ export const hasPermission = (user, resource, action) => {
     roles: { view: false, manage: false },
     timeTracking: { viewOwn: true, viewAll: false },
     auditLogs: { view: false, export: false },
+    workload: { view: false },
+    velocity: { view: false },
   };
   return defaultPermissions[resource]?.[action] === true;
 };

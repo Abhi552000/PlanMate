@@ -1592,3 +1592,219 @@ export const exportWorklogs = async (req, res) => {
     res.status(HttpStatus.BAD_REQUEST).json({ success: false, message: error.message });
   }
 };
+
+const buildTimeframeFilter = (timeframe = "all") => {
+  if (timeframe === "7d") {
+    return { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) };
+  }
+  if (timeframe === "30d") {
+    return { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) };
+  }
+  return null;
+};
+
+// GET PAGINATED TEAM WORKLOAD REPORT (ADMIN OR workload.view)
+export const getWorkloadReport = async (req, res) => {
+  try {
+    const { timeframe = "all", search = "", page = 1, limit = 10 } = req.query;
+    const p = Math.max(1, parseInt(page) || 1);
+    const l = Math.min(500, Math.max(1, parseInt(limit) || 10));
+    const skip = (p - 1) * l;
+
+    const orgMatch = req.user.organization
+      ? { organization: new mongoose.Types.ObjectId(req.user.organization) }
+      : { owner: new mongoose.Types.ObjectId(req.user.id) };
+
+    const dateFilter = buildTimeframeFilter(timeframe);
+    const matchStage = { ...orgMatch };
+    if (dateFilter) matchStage.createdAt = dateFilter;
+
+    const pipeline = [
+      { $match: matchStage },
+      {
+        $group: {
+          _id: "$assignee",
+          assigned: { $sum: 1 },
+          completed: {
+            $sum: {
+              $cond: [
+                { $or: [{ $eq: ["$completed", true] }, { $eq: ["$status", "Done"] }] },
+                1,
+                0,
+              ],
+            },
+          },
+          storyPoints: { $sum: { $ifNull: ["$storyPoints", 0] } },
+          estimatedHours: { $sum: { $ifNull: ["$originalEstimate", 0] } },
+          loggedHours: { $sum: { $ifNull: ["$timeLogged", 0] } },
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "_id",
+          foreignField: "_id",
+          as: "userInfo",
+        },
+      },
+      { $unwind: { path: "$userInfo", preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          id: { $ifNull: [{ $toString: "$_id" }, "unassigned"] },
+          name: { $ifNull: ["$userInfo.name", "Unassigned"] },
+          email: { $ifNull: ["$userInfo.email", ""] },
+          assigned: 1,
+          completed: 1,
+          storyPoints: 1,
+          estimatedHours: 1,
+          loggedHours: 1,
+        },
+      },
+    ];
+
+    if (search.trim()) {
+      const regex = new RegExp(search.trim(), "i");
+      pipeline.push({
+        $match: { $or: [{ name: regex }, { email: regex }] },
+      });
+    }
+
+    pipeline.push(
+      { $sort: { assigned: -1, name: 1 } },
+      {
+        $facet: {
+          rows: [{ $skip: skip }, { $limit: l }],
+          totalCount: [{ $count: "count" }],
+        },
+      }
+    );
+
+    const [agg] = await Task.aggregate(pipeline);
+    const rows = agg?.rows || [];
+    const total = agg?.totalCount?.[0]?.count || 0;
+
+    res.json({
+      success: true,
+      rows,
+      pagination: {
+        page: p,
+        limit: l,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / l)),
+      },
+    });
+  } catch (error) {
+    res.status(HttpStatus.BAD_REQUEST).json({ success: false, message: error.message });
+  }
+};
+
+// GET PAGINATED SPRINT VELOCITY REPORT (ADMIN OR velocity.view)
+export const getVelocityReport = async (req, res) => {
+  try {
+    const { timeframe = "all", status = "all", search = "", page = 1, limit = 10 } = req.query;
+    const p = Math.max(1, parseInt(page) || 1);
+    const l = Math.min(500, Math.max(1, parseInt(limit) || 10));
+    const skip = (p - 1) * l;
+
+    const orgMatch = req.user.organization
+      ? { organization: new mongoose.Types.ObjectId(req.user.organization) }
+      : { owner: new mongoose.Types.ObjectId(req.user.id) };
+
+    const dateFilter = buildTimeframeFilter(timeframe);
+    const matchStage = { ...orgMatch };
+    if (dateFilter) matchStage.createdAt = dateFilter;
+
+    const pipeline = [
+      { $match: matchStage },
+      {
+        $group: {
+          _id: "$sprint",
+          totalTasks: { $sum: 1 },
+          completedTasks: {
+            $sum: {
+              $cond: [
+                { $or: [{ $eq: ["$completed", true] }, { $eq: ["$status", "Done"] }] },
+                1,
+                0,
+              ],
+            },
+          },
+          plannedPoints: { $sum: { $ifNull: ["$storyPoints", 0] } },
+          completedPoints: {
+            $sum: {
+              $cond: [
+                { $or: [{ $eq: ["$completed", true] }, { $eq: ["$status", "Done"] }] },
+                { $ifNull: ["$storyPoints", 0] },
+                0,
+              ],
+            },
+          },
+        },
+      },
+      {
+        $lookup: {
+          from: "sprints",
+          localField: "_id",
+          foreignField: "_id",
+          as: "sprintInfo",
+        },
+      },
+      { $unwind: { path: "$sprintInfo", preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          id: { $ifNull: [{ $toString: "$_id" }, "backlog"] },
+          name: { $ifNull: ["$sprintInfo.name", "Backlog"] },
+          status: {
+            $cond: [
+              { $eq: ["$_id", null] },
+              "backlog",
+              { $ifNull: ["$sprintInfo.status", "planned"] },
+            ],
+          },
+          totalTasks: 1,
+          completedTasks: 1,
+          plannedPoints: 1,
+          completedPoints: 1,
+        },
+      },
+    ];
+
+    const postMatch = {};
+    if (status && status !== "all") {
+      postMatch.status = status;
+    }
+    if (search.trim()) {
+      postMatch.name = new RegExp(search.trim(), "i");
+    }
+    if (Object.keys(postMatch).length > 0) {
+      pipeline.push({ $match: postMatch });
+    }
+
+    pipeline.push(
+      { $sort: { status: 1, name: 1 } },
+      {
+        $facet: {
+          rows: [{ $skip: skip }, { $limit: l }],
+          totalCount: [{ $count: "count" }],
+        },
+      }
+    );
+
+    const [agg] = await Task.aggregate(pipeline);
+    const rows = agg?.rows || [];
+    const total = agg?.totalCount?.[0]?.count || 0;
+
+    res.json({
+      success: true,
+      rows,
+      pagination: {
+        page: p,
+        limit: l,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / l)),
+      },
+    });
+  } catch (error) {
+    res.status(HttpStatus.BAD_REQUEST).json({ success: false, message: error.message });
+  }
+};

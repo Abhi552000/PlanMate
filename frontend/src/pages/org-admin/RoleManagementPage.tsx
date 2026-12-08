@@ -71,6 +71,18 @@ const RESOURCES: ResourceRow[] = [
     description: "Activity logs, filtering, and report exports",
     actions: { view: "view", edit: "export" },
   },
+  {
+    key: "workload",
+    label: "Team Workload",
+    description: "Team bandwidth and logged hours report",
+    actions: { view: "view" },
+  },
+  {
+    key: "velocity",
+    label: "Sprint Velocity",
+    description: "Sprint story point velocity report",
+    actions: { view: "view" },
+  },
 ];
 
 export const RoleManagementPage: React.FC = () => {
@@ -147,6 +159,8 @@ export const RoleManagementPage: React.FC = () => {
         roles: { view: true, manage: true },
         timeTracking: { viewOwn: true, viewAll: true },
         auditLogs: { view: true, export: true },
+        workload: { view: true },
+        velocity: { view: true },
       });
     } else if (type === "none") {
       setPermissions({
@@ -158,6 +172,8 @@ export const RoleManagementPage: React.FC = () => {
         roles: { view: false, manage: false },
         timeTracking: { viewOwn: false, viewAll: false },
         auditLogs: { view: false, export: false },
+        workload: { view: false },
+        velocity: { view: false },
       });
     } else if (type === "member") {
       setPermissions({
@@ -169,18 +185,20 @@ export const RoleManagementPage: React.FC = () => {
         roles: { view: false, manage: false },
         timeTracking: { viewOwn: true, viewAll: false },
         auditLogs: { view: false, export: false },
+        workload: { view: false },
+        velocity: { view: false },
       });
     }
   };
 
   const handleSave = async () => {
-    if (!selectedRole?._id) return;
+    if (!selectedRole?._id || !permissions) return;
     try {
       setSaving(true);
       const res = await roleService.updateRole(selectedRole._id, {
         name: selectedRole.isSystemDefault ? undefined : roleName.trim(),
         description: roleDesc.trim(),
-        permissions: permissions || {},
+        permissions,
       });
       if (res.success && res.role) {
         toast.success(`Role "${res.role.name}" saved successfully`);

@@ -70,6 +70,20 @@ export const taskService = {
     const { data } = await axiosInstance.get(url);
     return data;
   },
+  getWorkloadReport: async (params?: URLSearchParams) => {
+    const url = params
+      ? `${API_ROUTES.TASKS.WORKLOAD_REPORT}?${params.toString()}`
+      : API_ROUTES.TASKS.WORKLOAD_REPORT;
+    const { data } = await axiosInstance.get(url);
+    return data;
+  },
+  getVelocityReport: async (params?: URLSearchParams) => {
+    const url = params
+      ? `${API_ROUTES.TASKS.VELOCITY_REPORT}?${params.toString()}`
+      : API_ROUTES.TASKS.VELOCITY_REPORT;
+    const { data } = await axiosInstance.get(url);
+    return data;
+  },
   linkTask: async (id: string, linkType: string, targetTaskId: string) => {
     const { data } = await axiosInstance.post(API_ROUTES.TASKS.LINK(id), { linkType, targetTaskId });
     return data;

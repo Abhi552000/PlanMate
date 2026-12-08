@@ -8,6 +8,9 @@ const DEFAULT_PERMISSIONS: IRolePermissions = {
   settings: { view: false, edit: false },
   roles: { view: false, manage: false },
   timeTracking: { viewOwn: true, viewAll: false },
+  auditLogs: { view: false, export: false },
+  workload: { view: false },
+  velocity: { view: false },
 };
 
 export const hasPermission = <R extends keyof IRolePermissions>(

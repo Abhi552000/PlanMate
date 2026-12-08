@@ -54,6 +54,8 @@ export const API_ROUTES = {
     WORKLOG_USER_DETAILS: (userId: string) =>
       `/api/tasks/gp/worklogs/users/${userId}`,
     WORKLOG_EXPORT: "/api/tasks/gp/worklogs/export",
+    WORKLOAD_REPORT: "/api/tasks/gp/reports/workload",
+    VELOCITY_REPORT: "/api/tasks/gp/reports/velocity",
     LINK: (id: string) => `/api/tasks/${id}/links`,
     UNLINK: (id: string, linkId: string) => `/api/tasks/${id}/links/${linkId}`,
   },
