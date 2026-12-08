@@ -34,9 +34,6 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = React.memo(({
           <h1 className="text-lg md:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
             Task Overview
           </h1>
-          <p className=" text-sm text-gray-500 dark:text-gray-400 mt-1 truncate">
-            Manage your tasks efficiently
-          </p>
         </div>
         <button onClick={onAddTask} className={ADD_BUTTON}>
           <Plus size={18} />

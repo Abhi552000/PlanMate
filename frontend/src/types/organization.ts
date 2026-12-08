@@ -197,6 +197,7 @@ export interface OrgMembersTableProps {
   onResetFilters: () => void;
   availableRoles?: any[];
   onAssignRole?: (userId: string, roleId: string | null) => void;
+  onBulkAssignRole?: (userIds: string[], roleId: string | null) => void;
 }
 
 export interface OrgAdminHeaderProps {

@@ -26,6 +26,7 @@ import {
 import { Pagination } from "../../../components/ui/Pagination";
 import { SearchInput } from "../../../components/ui/SearchInput";
 import { Button } from "../../../components/ui/Button";
+import { hasPermission } from "../../../utils/permissions";
 
 interface ReportTimeTrackingViewProps {
   timeframe: "all" | "30d" | "7d" | string;
@@ -76,6 +77,7 @@ export const ReportTimeTrackingView: React.FC<ReportTimeTrackingViewProps> = ({
   endDate,
   currentUser,
 }) => {
+  const canViewAll = hasPermission(currentUser, "timeTracking", "viewAll");
   const navigate = useNavigate();
 
   // Master Users List State
@@ -417,31 +419,55 @@ export const ReportTimeTrackingView: React.FC<ReportTimeTrackingViewProps> = ({
         <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">
-              Employee Time Logs
+              {canViewAll ? "Employee Time Logs" : "My Time Logs"}
             </h3>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Custom SearchInput */}
-            <SearchInput
-              value={searchQuery}
-              onChange={setSearchQuery}
-              placeholder="Search employee name or email..."
-              className="w-full sm:w-64"
-            />
+          {canViewAll && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Custom SearchInput */}
+              <SearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Search employee name or email..."
+                className="w-full sm:w-64"
+              />
 
-            {/* Global Export All Button */}
-            <Button
-              variant="outline"
-              size="sm"
-              loading={exportingAll}
-              onClick={handleExportAll}
-              icon={<Download className="w-3.5 h-3.5" />}
-            >
-              Export All Employees (CSV)
-            </Button>
-          </div>
+              {/* Global Export All Button */}
+              <Button
+                variant="outline"
+                size="sm"
+                loading={exportingAll}
+                onClick={handleExportAll}
+                icon={<Download className="w-3.5 h-3.5" />}
+              >
+                Export All Employees (CSV)
+              </Button>
+            </div>
+          )}
         </div>
+
+        {/* Weekly Target Summary Bar */}
+        {!canViewAll && (
+          <div className="px-6 py-3 bg-slate-50/70 dark:bg-gray-800/40 border-b border-slate-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-gray-300">
+              <Clock className="w-3.5 h-3.5 text-sky-500" />
+              <span>
+                Logged hours ({timeframe === "7d" ? "This Week" : timeframe === "30d" ? "Last 30 Days" : "Total"}):{" "}
+                <strong className="text-slate-900 dark:text-white">{overallSummary.totalHours.toFixed(1)}h</strong>
+                {timeframe === "7d" && " / 40h target"}
+              </span>
+            </div>
+            {timeframe === "7d" && (
+              <div className="w-full sm:w-48 h-2 bg-slate-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-sky-500 rounded-full transition-all duration-300"
+                  style={{ width: `${Math.min(100, (overallSummary.totalHours / 40) * 100)}%` }}
+                />
+              </div>
+            )}
+          </div>
+        )}
 
         {/* User Summary Table */}
         {loadingUsers ? (

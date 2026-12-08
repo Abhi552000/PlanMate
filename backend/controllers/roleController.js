@@ -1,5 +1,6 @@
 import Role from "../models/roleModel.js";
 import User from "../models/userModel.js";
+import AuditLog from "../models/auditLogModel.js";
 import { HttpStatus } from "../constants/httpStatus.js";
 
 // Helper to seed default system roles if an organization has none
@@ -280,6 +281,15 @@ export const assignUserRole = async (req, res) => {
     }
 
     await user.save();
+    await AuditLog.create({
+      organization: req.user.organization,
+      actor: req.user.id,
+      action: "role_assigned",
+      targetType: "member",
+      targetName: user.name,
+      details: roleId ? `Assigned role to ${user.name}` : `Reset ${user.name} to default Member role`,
+    }).catch(() => {});
+
     const updated = await User.findById(user._id)
       .select("-password")
       .populate("customRole");
@@ -294,6 +304,134 @@ export const assignUserRole = async (req, res) => {
     res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: error.message || "Failed to assign role",
+    });
+  }
+};
+
+// BULK ASSIGN ROLE TO MULTIPLE USERS
+export const bulkAssignUserRoles = async (req, res) => {
+  try {
+    const { userIds, roleId } = req.body;
+    if (!Array.isArray(userIds) || userIds.length === 0) {
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        success: false,
+        message: "userIds array is required",
+      });
+    }
+
+    let roleName = "Member";
+    let resolvedRoleId = null;
+    if (roleId) {
+      const roleExists = await Role.findOne({
+        _id: roleId,
+        organization: req.user.organization,
+      });
+      if (!roleExists) {
+        return res.status(HttpStatus.NOT_FOUND).json({
+          success: false,
+          message: "Role not found",
+        });
+      }
+      resolvedRoleId = roleExists._id;
+      roleName = roleExists.name;
+    }
+
+    const result = await User.updateMany(
+      {
+        _id: { $in: userIds },
+        organization: req.user.organization,
+        role: { $nin: ["org_admin", "system_admin"] },
+      },
+      { $set: { customRole: resolvedRoleId } }
+    );
+
+    await AuditLog.create({
+      organization: req.user.organization,
+      actor: req.user.id,
+      action: "bulk_role_assigned",
+      targetType: "member",
+      targetName: `${result.modifiedCount} member(s)`,
+      details: `Assigned "${roleName}" role to ${result.modifiedCount} member(s)`,
+    }).catch(() => {});
+
+    res.json({
+      success: true,
+      message: `Updated role for ${result.modifiedCount} member(s)`,
+      modifiedCount: result.modifiedCount,
+    });
+  } catch (error) {
+    console.error("Bulk assign role error:", error);
+    res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: error.message || "Failed to bulk assign roles",
+    });
+  }
+};
+
+// GET AUDIT LOGS FOR ORGANIZATION
+export const getAuditLogs = async (req, res) => {
+  try {
+    const { auditType, startDate, endDate, page = 1, limit = 15 } = req.query;
+    const query = { organization: req.user.organization };
+
+    if (auditType && auditType !== "all") {
+      query.action = auditType;
+    }
+
+    if (startDate || endDate) {
+      const start = startDate ? new Date(startDate) : null;
+      const end = endDate ? new Date(endDate) : null;
+      if (end) end.setHours(23, 59, 59, 999);
+
+      if (start && end) {
+        const diffDays = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
+        if (diffDays < 0) {
+          return res.status(HttpStatus.BAD_REQUEST).json({
+            success: false,
+            message: "From date cannot be after To date",
+          });
+        }
+        if (diffDays > 31) {
+          return res.status(HttpStatus.BAD_REQUEST).json({
+            success: false,
+            message: "Date range cannot exceed 1 month (31 days)",
+          });
+        }
+      }
+
+      query.createdAt = {};
+      if (start) query.createdAt.$gte = start;
+      if (end) query.createdAt.$lte = end;
+    }
+
+    const p = Math.max(1, parseInt(page) || 1);
+    const l = Math.min(500, Math.max(1, parseInt(limit) || 15));
+    const skip = (p - 1) * l;
+
+    const [logs, total] = await Promise.all([
+      AuditLog.find(query)
+        .populate("actor", "name email")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(l),
+      AuditLog.countDocuments(query),
+    ]);
+
+    res.json({
+      success: true,
+      logs,
+      pagination: {
+        page: p,
+        limit: l,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / l)),
+      },
+    });
+  } catch (error) {
+    console.error("Get audit logs error:", error);
+    res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: error.message || "Failed to fetch audit logs",
     });
   }
 };

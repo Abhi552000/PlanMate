@@ -80,6 +80,12 @@ const taskSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  blockedBy: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "task",
+    },
+  ],
   timeLogged: {
     type: Number,
     default: 0,

@@ -25,9 +25,9 @@ const taskRouter = express.Router();
 taskRouter.use(authMiddleware, requireActiveSubscription);
 
 taskRouter.route("/gp/analytics").get(checkPermission("tickets", "view"), getTaskAnalytics);
-taskRouter.route("/gp/worklogs/users").get(checkPermission("tickets", "view"), getUserWorklogSummaries);
-taskRouter.route("/gp/worklogs/users/:userId").get(checkPermission("tickets", "view"), getUserDetailedWorklogs);
-taskRouter.route("/gp/worklogs/export").get(checkPermission("tickets", "view"), exportWorklogs);
+taskRouter.route("/gp/worklogs/users").get(checkPermission("timeTracking", "viewOwn"), getUserWorklogSummaries);
+taskRouter.route("/gp/worklogs/users/:userId").get(checkPermission("timeTracking", "viewOwn"), getUserDetailedWorklogs);
+taskRouter.route("/gp/worklogs/export").get(checkPermission("timeTracking", "viewOwn"), exportWorklogs);
 
 taskRouter
   .route("/gp")

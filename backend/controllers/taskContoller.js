@@ -7,6 +7,8 @@ import Notification from "../models/notificationModel.js";
 import { HttpStatus } from "../constants/httpStatus.js";
 import { MESSAGES } from "../constants/messages.js";
 import { generateCompanyKey } from "../utils/keyGenerator.js";
+import { hasPermission } from "../middleware/rbac.js";
+import AuditLog from "../models/auditLogModel.js";
 
 // HELPER TO CONVERT STORED MENTIONS TO READABLE FORMAT
 export const cleanMentions = (text) => {
@@ -164,6 +166,16 @@ export const createTask = async (req, res) => {
     });
 
     const saved = await task.save();
+    if (req.user.organization) {
+      AuditLog.create({
+        organization: req.user.organization,
+        actor: req.user.id,
+        action: "ticket_created",
+        targetType: "ticket",
+        targetName: saved.key || saved.title,
+        details: `Created ticket "${saved.title}"`,
+      }).catch(() => {});
+    }
 
     // Trigger mention notifications for description
     if (description) {
@@ -587,6 +599,19 @@ export const updateTask = async (req, res) => {
     }
 
     await task.save();
+    if (req.user.organization) {
+      const isAssign = req.body.assignee !== undefined;
+      AuditLog.create({
+        organization: req.user.organization,
+        actor: req.user.id,
+        action: isAssign ? "ticket_assigned" : "ticket_updated",
+        targetType: "ticket",
+        targetName: task.key || task.title,
+        details: isAssign
+          ? `Updated assignee on "${task.title}"`
+          : `Updated ticket "${task.title}"`,
+      }).catch(() => {});
+    }
 
     // Trigger mention notifications for description if updated
     if (data.description !== undefined) {
@@ -658,6 +683,19 @@ export const addTaskComment = async (req, res) => {
     });
 
     await task.save();
+    if (req.user.organization) {
+      const isAssign = req.body.assignee !== undefined;
+      AuditLog.create({
+        organization: req.user.organization,
+        actor: req.user.id,
+        action: isAssign ? "ticket_assigned" : "ticket_updated",
+        targetType: "ticket",
+        targetName: task.key || task.title,
+        details: isAssign
+          ? `Updated assignee on "${task.title}"`
+          : `Updated ticket "${task.title}"`,
+      }).catch(() => {});
+    }
 
     // Trigger mention notifications for comment
     await handleMentions(text, task, req.user, "comment");
@@ -713,6 +751,19 @@ export const deleteTaskComment = async (req, res) => {
 
     comment.deleteOne();
     await task.save();
+    if (req.user.organization) {
+      const isAssign = req.body.assignee !== undefined;
+      AuditLog.create({
+        organization: req.user.organization,
+        actor: req.user.id,
+        action: isAssign ? "ticket_assigned" : "ticket_updated",
+        targetType: "ticket",
+        targetName: task.key || task.title,
+        details: isAssign
+          ? `Updated assignee on "${task.title}"`
+          : `Updated ticket "${task.title}"`,
+      }).catch(() => {});
+    }
 
     const populatedTask = await Task.findById(task._id)
       .populate("owner", "name email")
@@ -888,6 +939,19 @@ export const logWork = async (req, res) => {
     });
 
     await task.save();
+    if (req.user.organization) {
+      const isAssign = req.body.assignee !== undefined;
+      AuditLog.create({
+        organization: req.user.organization,
+        actor: req.user.id,
+        action: isAssign ? "ticket_assigned" : "ticket_updated",
+        targetType: "ticket",
+        targetName: task.key || task.title,
+        details: isAssign
+          ? `Updated assignee on "${task.title}"`
+          : `Updated ticket "${task.title}"`,
+      }).catch(() => {});
+    }
 
     const updated = await Task.findById(task._id)
       .populate("owner", "name email")
@@ -961,6 +1025,19 @@ export const deleteWorkLog = async (req, res) => {
     });
 
     await task.save();
+    if (req.user.organization) {
+      const isAssign = req.body.assignee !== undefined;
+      AuditLog.create({
+        organization: req.user.organization,
+        actor: req.user.id,
+        action: isAssign ? "ticket_assigned" : "ticket_updated",
+        targetType: "ticket",
+        targetName: task.key || task.title,
+        details: isAssign
+          ? `Updated assignee on "${task.title}"`
+          : `Updated ticket "${task.title}"`,
+      }).catch(() => {});
+    }
 
     const updated = await Task.findById(task._id)
       .populate("owner", "name email")
@@ -1177,12 +1254,22 @@ export const getUserWorklogSummaries = async (req, res) => {
       }
     }
 
+    const canViewAll = hasPermission(req.user, "timeTracking", "viewAll");
     const matchStage = { ...orgMatch, "workLogs.0": { $exists: true } };
+    if (!canViewAll) {
+      matchStage["workLogs.user"] = new mongoose.Types.ObjectId(req.user.id);
+    }
 
     const pipeline = [
       { $match: matchStage },
       { $unwind: "$workLogs" },
     ];
+
+    if (!canViewAll) {
+      pipeline.push({
+        $match: { "workLogs.user": new mongoose.Types.ObjectId(req.user.id) },
+      });
+    }
 
     if (Object.keys(dateFilter).length > 0) {
       pipeline.push({
@@ -1301,6 +1388,14 @@ export const getUserDetailedWorklogs = async (req, res) => {
 
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       return res.status(HttpStatus.BAD_REQUEST).json({ success: false, message: "Invalid user ID" });
+    }
+
+    const canViewAll = hasPermission(req.user, "timeTracking", "viewAll");
+    if (!canViewAll && userId !== req.user.id.toString()) {
+      return res.status(HttpStatus.FORBIDDEN).json({
+        success: false,
+        message: "Access denied. You can only view your own time logs.",
+      });
     }
 
     const p = Math.max(1, parseInt(page) || 1);
@@ -1433,9 +1528,12 @@ export const exportWorklogs = async (req, res) => {
       }
     }
 
+    const canViewAll = hasPermission(req.user, "timeTracking", "viewAll");
+    const effectiveUserId = canViewAll ? userId : req.user.id;
+
     const matchStage = { ...orgMatch, "workLogs.0": { $exists: true } };
-    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
-      matchStage["workLogs.user"] = new mongoose.Types.ObjectId(userId);
+    if (effectiveUserId && mongoose.Types.ObjectId.isValid(effectiveUserId)) {
+      matchStage["workLogs.user"] = new mongoose.Types.ObjectId(effectiveUserId);
     }
 
     const pipeline = [
@@ -1443,9 +1541,9 @@ export const exportWorklogs = async (req, res) => {
       { $unwind: "$workLogs" },
     ];
 
-    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+    if (effectiveUserId && mongoose.Types.ObjectId.isValid(effectiveUserId)) {
       pipeline.push({
-        $match: { "workLogs.user": new mongoose.Types.ObjectId(userId) },
+        $match: { "workLogs.user": new mongoose.Types.ObjectId(effectiveUserId) },
       });
     }
 

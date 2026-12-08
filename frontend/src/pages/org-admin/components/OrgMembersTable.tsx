@@ -48,8 +48,11 @@ export const OrgMembersTable: React.FC<OrgMembersTableProps> = ({
   onResetFilters,
   availableRoles = [],
   onAssignRole,
+  onBulkAssignRole,
 }) => {
   const [activeMenuUserId, setActiveMenuUserId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkRoleId, setBulkRoleId] = useState<string>("");
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   // Close dropdown on click outside
@@ -118,9 +121,71 @@ export const OrgMembersTable: React.FC<OrgMembersTableProps> = ({
         </div>
       </div>
 
+      {onBulkAssignRole && availableRoles && availableRoles.length > 0 && selectedIds.length > 0 && (
+        <div className="px-4 sm:px-6 py-2.5 bg-sky-50/70 dark:bg-sky-950/30 border-b border-sky-100 dark:border-sky-900/50 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-sky-800 dark:text-sky-200">
+            {selectedIds.length} member{selectedIds.length > 1 ? "s" : ""} selected
+          </span>
+          <div className="flex items-center gap-2">
+            <select
+              value={bulkRoleId}
+              onChange={(e) => setBulkRoleId(e.target.value)}
+              className="text-xs font-semibold bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 px-2.5 py-1 rounded-lg border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-1 focus:ring-sky-500"
+            >
+              <option value="">Member</option>
+              {availableRoles.map((r: any) => (
+                <option key={r._id} value={r._id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => {
+                onBulkAssignRole(selectedIds, bulkRoleId || null);
+                setSelectedIds([]);
+              }}
+              className="px-3 py-1 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg transition-colors"
+            >
+              Apply Role
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              className="px-2 py-1 text-xs font-semibold text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
+
       <Table wrapperClassName="overflow-y-visible min-h-[250px]">
         <TableHeader>
           <tr>
+            {onBulkAssignRole && (
+              <TableHead className="w-8">
+                <input
+                  type="checkbox"
+                  checked={
+                    teamUsers.filter((u) => u.role !== "org_admin").length > 0 &&
+                    teamUsers
+                      .filter((u) => u.role !== "org_admin")
+                      .every((u) => selectedIds.includes(u._id))
+                  }
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setSelectedIds(
+                        teamUsers.filter((u) => u.role !== "org_admin").map((u) => u._id)
+                      );
+                    } else {
+                      setSelectedIds([]);
+                    }
+                  }}
+                  className="rounded border-gray-300 text-sky-600 focus:ring-sky-500 cursor-pointer"
+                />
+              </TableHead>
+            )}
             <TableHead>{ORG_MEMBERS_TEXTS.COL_NAME}</TableHead>
             <TableHead className="hidden sm:table-cell">{ORG_MEMBERS_TEXTS.COL_EMAIL}</TableHead>
             <TableHead>{ORG_MEMBERS_TEXTS.COL_ROLE}</TableHead>
@@ -163,17 +228,34 @@ export const OrgMembersTable: React.FC<OrgMembersTableProps> = ({
               icon={<Users className="w-8 h-8 text-gray-300 dark:text-gray-600" />}
             />
           ) : (
-              teamUsers.map((member) => (
+            teamUsers.map((member) => (
               <tr
                 key={member._id}
-                className={`hover:bg-sky-50/20 transition-all whitespace-nowrap ${
-                  member.status === "pending"
-                    ? "bg-amber-50/[0.08]"
-                    : member.status === "rejected"
+                className={`hover:bg-sky-50/20 transition-all whitespace-nowrap ${member.status === "pending"
+                  ? "bg-amber-50/[0.08]"
+                  : member.status === "rejected"
                     ? "bg-red-50/[0.04]"
                     : ""
-                }`}
+                  }`}
               >
+                {onBulkAssignRole && (
+                  <td className="px-3 sm:px-4 py-3 sm:py-4">
+                    {member.role !== "org_admin" && (
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(member._id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedIds((prev) => [...prev, member._id]);
+                          } else {
+                            setSelectedIds((prev) => prev.filter((id) => id !== member._id));
+                          }
+                        }}
+                        className="rounded border-gray-300 text-sky-600 focus:ring-sky-500 cursor-pointer"
+                      />
+                    )}
+                  </td>
+                )}
                 <td className="px-3 sm:px-6 py-3 sm:py-4 font-bold text-gray-800 dark:text-gray-200">
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold text-[11px] sm:text-xs shrink-0">
@@ -194,9 +276,9 @@ export const OrgMembersTable: React.FC<OrgMembersTableProps> = ({
                     <select
                       value={member.customRole?._id || member.customRole || ""}
                       onChange={(e) => onAssignRole(member._id, e.target.value || null)}
-                      className="text-[10px] font-bold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-lg border border-purple-200 dark:border-purple-800 focus:outline-none focus:ring-1 focus:ring-purple-500 cursor-pointer"
+                      className="text-[10px] font-bold bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer"
                     >
-                      <option value="">Member (Default)</option>
+                      <option value="">Member</option>
                       {availableRoles.map((r: any) => (
                         <option key={r._id} value={r._id}>
                           {r.name}
@@ -290,8 +372,8 @@ export const OrgMembersTable: React.FC<OrgMembersTableProps> = ({
                 </td>
               </tr>
             )))}
-          </TableBody>
-        </Table>
+        </TableBody>
+      </Table>
 
       {/* Pagination Controls */}
       <Pagination
