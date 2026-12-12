@@ -17,6 +17,7 @@ import TaskModal from "../components/TaskModal";
 import { orgService } from "../services/orgService";
 import { priorityStyles } from "../assets/dummy";
 import { CALENDAR_TEXTS, CALENDAR_UI_TEXTS } from "../constants/uiTexts";
+import { stripHtml } from "../utils/htmlSanitizer";
 import { isSameDay, generateCalendarDays } from "../utils";
 import { getCachedStatuses, setCachedStatuses } from "../utils/statusUtils";
 import { CONSOLE_ERRORS, TOAST_MESSAGES } from "../constants/messages";
@@ -651,11 +652,14 @@ export const CalendarViewPage: React.FC = () => {
                         {task.title}
                       </h3>
 
-                      {task.description && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-1">
-                          {task.description}
-                        </p>
-                      )}
+                      {task.description && (() => {
+                        const plainDesc = stripHtml(task.description);
+                        return plainDesc ? (
+                          <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-1">
+                            {plainDesc}
+                          </p>
+                        ) : null;
+                      })()}
                     </div>
                   );
                 })
