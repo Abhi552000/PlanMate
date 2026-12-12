@@ -76,11 +76,15 @@ PlanMate adopts a decoupled client-server architecture with a **React 19 + TypeS
 
 ### 3. 📝 Comprehensive Task Lifecycle & Subtask System
 - **Issue Types**: Support for `Story`, `Task`, `Bug`, and `Epic`.
+- **Jira-Style Rich Text Editor (HTML)**: Zero-dependency HTML editor with formatting toolbar (bold, italic, underline, strikethrough, heading, bullet/numbered lists, blockquote, code block, link, inline image attach, clear formatting), inline `@mentions`, and built-in XSS HTML sanitization (`htmlSanitizer.ts`).
+- **Click-to-Edit Description**: Issue descriptions display cleanly as formatted HTML by default; clicking the text (or `Edit`) opens the rich-text editor with `Save` and `Cancel`.
+- **Rich Comments with Inline Images**: Write formatted comments with inline images (paste via `Cmd/Ctrl + V` or toolbar attach button) mixed naturally between text (`text → image → text`). Base64 images automatically upload to Cloudinary on save, and clicking any posted image opens an in-page lightbox preview.
+- **Cloudinary File Attachments & In-Page Lightbox Viewer**: Upload images, videos, PDFs, and documents (up to 10 MB) on any task via zero-dependency signed Cloudinary REST API (`backend/utils/cloudinary.js`). Clicking an attachment opens a Jira-style lightbox modal directly inside the issue detail page with inline HTML5 `<video controls>` playback, full-size image viewing, embedded PDF preview, keyboard navigation (`Esc`, `←`, `→`), direct download, and delete.
+- **Jira-Style Navigation & Inline Assignee**: In the Dashboard list view and Kanban board, clicking only the **ticket key** opens issue details. The Dashboard list supports inline assignee changing via a floating avatar popover (`InlineAssigneeSelect.tsx`), and status updates use clean neutral inline dropdowns.
 - **Estimation & Work Logs**: Original estimation, time logged, remaining estimate, and detailed work logs.
 - **Interactive Subtasks**: Subtask creation, status toggles, and detail view drills.
 - **Task Dependencies & Linking**: Link tasks with relationships (`blocks`, `blocked by`, `relates to`).
 - **Audit History / Activity Timeline**: Automatic tracking of field modifications (status, priority, assignee, story points) with user attribution.
-- **Rich Comments with `@mentions`**: Interactive task comments with user mention suggestions and notification triggers.
 
 ### 4. 📅 Interactive Calendar View
 - Visual month grid displaying task due dates, sprint deadlines, and delivery milestones.
@@ -127,8 +131,11 @@ PlanMate adopts a decoupled client-server architecture with a **React 19 + TypeS
 - **Member Onboarding**: Organization signup, member invitation, user activation/deactivation.
 
 ### 10. 🎨 Unified Design System & UX Standards
+- **Global Command Palette (`Cmd/Ctrl + K`)**: OS-aware quick launcher (`⌘K` on macOS, `Ctrl+K` on Windows/Linux) with RBAC-filtered page navigation, live debounced ticket search, and dark/light theme toggle.
+- **Unified `DataTable<T>` Component**: Zero-dependency generic table primitive (`components/ui/Table.tsx`) powering Audit Logs, Workload, Velocity, Work Items, Billing, Role Management, Payments, and Org Directory tables with consistent styling and pagination.
 - **Standardized UI Primitives**: Reusable `Button`, `Input`, `Select`, `FilterSelect`, `SearchInput`, `Pagination`, `TableCard`, and `Table` components across every page.
-- **Strict Single-Theme Color System**: Standardized on **Light Sky Blue (`sky-500` / `#0ea5e9`, hover `sky-600`)** across all primary buttons, solid avatars, badge borders, and active navigation items to eliminate dual-blue tone mismatches.
+- **Polished Account Settings & Navbar**: Full-width stacked Account Settings layout showing Workspace, Role, Status, and Member Since alongside Profile and Password sections, plus a clean navbar with wide user identity display.
+- **Strict Single-Theme Color System**: Standardized on **Light Sky Blue (`sky-500` / `#0ea5e9`, hover `sky-600`)** across primary actions while keeping status dropdowns and chrome calm and neutral.
 - **Smart Windowed Pagination**: Ellipsis windowing (`1, 2, 3 ... 10`) consistent throughout user, org admin, and super admin tables.
 - **Proportioned Semantic Toast System**: Custom `390px` desktop cards and centered floating mobile notifications with distinct semantic color-coding:
   - **Emerald Green (`#10b981`)** for Success
@@ -363,7 +370,9 @@ All non-public endpoints require an `Authorization: Bearer <token>` header verif
 | **Tasks** | `/api/tasks/gp` | `GET / POST` | Authenticated | List workspace tasks / Create new issue |
 | | `/api/tasks/:id/gp` | `GET / PUT / DELETE` | Authenticated | Fetch, update, or remove task |
 | | `/api/tasks/gp/analytics` | `GET` | Authenticated | Burndown, velocity, and workload metrics |
-| | `/api/tasks/:id/comments` | `POST / DELETE` | Authenticated | Comment management with `@mention` triggers |
+| | `/api/tasks/:id/comments` | `POST / DELETE` | Authenticated | Comment management (HTML, inline images, `@mentions`) |
+| | `/api/tasks/:id/attachments` | `POST` | Authenticated | Upload file attachment to Cloudinary |
+| | `/api/tasks/:id/attachments/:attachmentId` | `DELETE` | Authenticated | Delete attachment from task and Cloudinary |
 | | `/api/tasks/:id/worklogs` | `POST` | Authenticated | Log time worked against estimates |
 | | `/api/tasks/:id/links` | `POST / DELETE` | Authenticated | Link or unlink task dependencies |
 | **Notifications**| `/api/notifications` | `GET` | Authenticated | Fetch user notifications |
@@ -433,11 +442,16 @@ To maintain high software quality across the codebase, developers must adhere to
 ### 1. Environment Setup
 
 #### Backend Environment Configuration (`backend/.env`)
-Create a `.env` file in the `backend/` directory:
+Create a `.env` file in the `backend/` directory (see `backend/.env.example`):
 ```env
 PORT=4000
 MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/planmate
 JWT_SECRET=your_jwt_secret_key_here
+
+# Cloudinary (required for task file attachments & inline comment/description images)
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 ```
 
 #### Frontend Environment Configuration (`frontend/.env`)
