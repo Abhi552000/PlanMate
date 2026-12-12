@@ -107,15 +107,18 @@ export const sanitizeHtml = (raw = ""): string => {
 };
 
 /**
- * Extracts plain text from HTML string.
+ * Extracts clean plain text from HTML string (with spaces between blocks/list items).
  */
 export const stripHtml = (raw = ""): string => {
   if (!raw) return "";
+  const spaced = raw
+    .replace(/<\/?(p|div|li|br|h[1-6]|blockquote|pre|tr)\b[^>]*>/gi, " ")
+    .replace(/\u00a0/g, " ");
   if (typeof window === "undefined" || typeof DOMParser === "undefined") {
-    return raw.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    return spaced.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   }
-  const doc = new DOMParser().parseFromString(raw, "text/html");
-  return (doc.body.textContent || "").replace(/\u00a0/g, " ").trim();
+  const doc = new DOMParser().parseFromString(spaced, "text/html");
+  return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
 };
 
 /**

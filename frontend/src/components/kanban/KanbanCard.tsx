@@ -3,6 +3,7 @@ import { Edit, ArrowLeft, ArrowRight, Bug, BookOpen, Award, CheckSquare } from "
 import { ITask, KanbanCardProps } from "../../types";
 import { getPriorityStyle } from "../../utils";
 import { MentionText } from "../MentionText";
+import { stripHtml } from "../../utils/htmlSanitizer";
 
 const getIssueTypeIcon = (type?: string) => {
   switch (type?.toLowerCase()) {
@@ -78,11 +79,14 @@ export const KanbanCard: React.FC<KanbanCardProps> = React.memo(({
         </h3>
 
         {/* Description */}
-        {task.description && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
-            <MentionText text={task.description} />
-          </p>
-        )}
+        {task.description && (() => {
+          const plainDesc = stripHtml(task.description);
+          return plainDesc ? (
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+              <MentionText text={plainDesc} />
+            </p>
+          ) : null;
+        })()}
 
         {/* Labels */}
         {task.labels && task.labels.length > 0 && (
