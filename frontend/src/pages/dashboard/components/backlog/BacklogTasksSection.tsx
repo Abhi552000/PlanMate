@@ -43,7 +43,7 @@ export const BacklogTasksSection: React.FC<BacklogTasksSectionProps> = ({
 
   return (
     <div
-      className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 rounded-xl shadow-xs transition-all overflow-hidden p-3.5 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700/80"
+      className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 rounded-lg shadow-2xs transition-all overflow-hidden px-3 py-2 sm:px-4 sm:py-2.5 hover:border-slate-300 dark:hover:border-slate-700/80"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         const taskId = e.dataTransfer.getData("text/plain");
@@ -51,10 +51,10 @@ export const BacklogTasksSection: React.FC<BacklogTasksSectionProps> = ({
       }}
     >
       <div
-        className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition-colors ${
+        className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 transition-colors ${
           isCollapsed
             ? ""
-            : "pb-3.5 border-b border-slate-100 dark:border-slate-800/70 mb-3.5"
+            : "pb-2.5 border-b border-slate-100 dark:border-slate-800/70 mb-2.5"
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0 w-full sm:w-auto">
@@ -72,7 +72,7 @@ export const BacklogTasksSection: React.FC<BacklogTasksSectionProps> = ({
           <div className="min-w-0 flex-1">
             <h3
               onClick={handleToggle}
-              className="font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base cursor-pointer hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+              className="font-semibold text-slate-900 dark:text-slate-100 text-sm cursor-pointer hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
             >
               {BACKLOG_TEXTS.HEADER_BACKLOG_ISSUES}
             </h3>
@@ -90,7 +90,7 @@ export const BacklogTasksSection: React.FC<BacklogTasksSectionProps> = ({
       </div>
 
       {!isCollapsed && (
-        <div className="space-y-2.5">
+        <div className="space-y-1.5">
           {visibleTasks.map((task) => (
             <BacklogTaskRow
               key={task._id}

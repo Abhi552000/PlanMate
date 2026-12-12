@@ -28,9 +28,9 @@ export const UserMenuDropdown: React.FC<UserMenuDropdownProps> = React.memo(({
             </div>
           )}
         </div>
-        <div className="text-left hidden md:block text-xs max-w-[110px]">
-          <p className="font-medium text-gray-800 dark:text-gray-200 truncate leading-tight">{user?.name}</p>
-          <p className="text-gray-500 dark:text-gray-400 font-normal truncate text-[10px] leading-tight">{user?.email}</p>
+        <div className="text-left hidden md:block text-xs max-w-[200px] lg:max-w-[260px]">
+          <p className="font-medium text-gray-800 dark:text-gray-200 truncate whitespace-nowrap leading-tight">{user?.name}</p>
+          <p className="text-gray-500 dark:text-gray-400 font-normal truncate whitespace-nowrap text-[10px] leading-tight">{user?.email}</p>
         </div>
         <ChevronDown
           className={`w-3.5 h-3.5 text-gray-500 transition-transform ${menuOpen ? "rotate-180" : ""}`}

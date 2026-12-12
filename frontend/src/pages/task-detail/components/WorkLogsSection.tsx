@@ -1,19 +1,8 @@
 import React, { useState } from "react";
 import { Clock, Plus, Trash2, Calendar, User } from "lucide-react";
-import { IWorkLog, IUser } from "../../../types";
+import { IWorkLog, IUser, WorkLogsSectionProps } from "../../../types";
+import { CONFIRM_DELETE_TEXTS } from "../../../constants/uiTexts";
 import { ConfirmationModal } from "../../../components/ui/ConfirmationModal";
-
-interface WorkLogsSectionProps {
-  workLogs: IWorkLog[];
-  originalEstimate?: number;
-  timeLogged?: number;
-  onLogWork: (hoursSpent: number, description?: string, date?: string) => Promise<void>;
-  onDeleteWorkLog: (workLogId: string) => Promise<void>;
-  loggingWork: boolean;
-  deletingWorkLogId: string | null;
-  currentUser: any;
-  baseControlClasses: string;
-}
 
 export const WorkLogsSection: React.FC<WorkLogsSectionProps> = ({
   workLogs = [],
@@ -306,7 +295,7 @@ export const WorkLogsSection: React.FC<WorkLogsSectionProps> = ({
           }
         }}
         title="Delete Work Log"
-        message="Are you sure you want to delete this work log entry? This action cannot be undone."
+        message={CONFIRM_DELETE_TEXTS.WORKLOG_MESSAGE}
         confirmText="Delete Work Log"
         cancelText="Cancel"
         loading={Boolean(deletingWorkLogId)}

@@ -12,7 +12,7 @@ import {
   TableHead,
   TableEmpty,
 } from "../../../components/ui";
-import { ORG_MEMBERS_TEXTS } from "../../../constants/uiTexts";
+import { ORG_MEMBERS_TEXTS, ORG_MEMBERS_BULK_TEXTS } from "../../../constants/uiTexts";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -132,7 +132,7 @@ export const OrgMembersTable: React.FC<OrgMembersTableProps> = ({
               onChange={(e) => setBulkRoleId(e.target.value)}
               className="text-xs font-semibold bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 px-2.5 py-1 rounded-lg border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-1 focus:ring-sky-500"
             >
-              <option value="">Member</option>
+              <option value="">{ORG_MEMBERS_BULK_TEXTS.DEFAULT_MEMBER_OPTION}</option>
               {availableRoles.map((r: any) => (
                 <option key={r._id} value={r._id}>
                   {r.name}
@@ -147,14 +147,14 @@ export const OrgMembersTable: React.FC<OrgMembersTableProps> = ({
               }}
               className="px-3 py-1 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg transition-colors"
             >
-              Apply Role
+              {ORG_MEMBERS_BULK_TEXTS.BTN_APPLY_ROLE}
             </button>
             <button
               type="button"
               onClick={() => setSelectedIds([])}
               className="px-2 py-1 text-xs font-semibold text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
             >
-              Clear
+              {ORG_MEMBERS_BULK_TEXTS.BTN_CLEAR}
             </button>
           </div>
         </div>
@@ -278,7 +278,7 @@ export const OrgMembersTable: React.FC<OrgMembersTableProps> = ({
                       onChange={(e) => onAssignRole(member._id, e.target.value || null)}
                       className="text-[10px] font-bold bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer"
                     >
-                      <option value="">Member</option>
+                      <option value="">{ORG_MEMBERS_BULK_TEXTS.DEFAULT_MEMBER_OPTION}</option>
                       {availableRoles.map((r: any) => (
                         <option key={r._id} value={r._id}>
                           {r.name}

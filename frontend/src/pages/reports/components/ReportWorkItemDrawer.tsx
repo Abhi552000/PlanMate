@@ -3,6 +3,7 @@ import { X, ArrowRight, Bug, BookOpen, Award, CheckSquare } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ITask, ReportWorkItemDrawerProps } from "../../../types";
 import { getPriorityStyle } from "../../../utils";
+import { REPORT_DRAWER_TEXTS } from "../../../constants/uiTexts";
 
 export const ReportWorkItemDrawer: React.FC<ReportWorkItemDrawerProps> = ({
   isOpen,
@@ -67,7 +68,7 @@ export const ReportWorkItemDrawer: React.FC<ReportWorkItemDrawerProps> = ({
             <button
               onClick={onClose}
               className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              title="Close drawer"
+              title={REPORT_DRAWER_TEXTS.CLOSE_TITLE}
             >
               <X className="w-5 h-5" />
             </button>
@@ -77,14 +78,14 @@ export const ReportWorkItemDrawer: React.FC<ReportWorkItemDrawerProps> = ({
           <div className="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-thin">
             {tasks.length === 0 ? (
               <div className="py-16 text-center text-gray-400 text-xs">
-                No matching work items found
+                {REPORT_DRAWER_TEXTS.EMPTY_MESSAGE}
               </div>
             ) : (
               tasks.map((task) => {
                 const key = task.key || (task._id ? `PM-${task._id.slice(-4).toUpperCase()}` : "TASK");
-                const type = task.issueType || "Task";
-                const priority = task.priority || "Low";
-                const status = task.status || (task.completed ? "Done" : "To Do");
+                const type = task.issueType || REPORT_DRAWER_TEXTS.DEFAULT_TYPE;
+                const priority = task.priority || REPORT_DRAWER_TEXTS.DEFAULT_PRIORITY;
+                const status = task.status || (task.completed ? REPORT_DRAWER_TEXTS.STATUS_DONE : REPORT_DRAWER_TEXTS.STATUS_TODO);
 
                 return (
                   <div
@@ -123,7 +124,7 @@ export const ReportWorkItemDrawer: React.FC<ReportWorkItemDrawerProps> = ({
                         }}
                         className="flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 cursor-pointer"
                       >
-                        <span>Open preview panel</span>
+                        <span>{REPORT_DRAWER_TEXTS.OPEN_PREVIEW}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>

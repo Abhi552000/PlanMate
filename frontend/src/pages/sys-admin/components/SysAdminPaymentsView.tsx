@@ -15,15 +15,8 @@ import { SYSADMIN_PAYMENTS_TEXTS } from "../../../constants/billingTexts";
 import {
   FilterSelect,
   SearchInput,
-  Pagination,
-  TableCard,
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-  TableEmpty,
+  DataTable,
+  DataTableColumn,
 } from "../../../components/ui";
 
 const ITEMS_PER_PAGE = 10;
@@ -246,152 +239,127 @@ export const SysAdminPaymentsView: React.FC = () => {
         </div>
       </div>
 
-      {/* PAYMENTS TABLE (Using unified TableCard & Table components) */}
-      <TableCard>
-        <Table>
-          <TableHeader>
-            <tr>
-              <TableHead>{SYSADMIN_PAYMENTS_TEXTS.COL_INVOICE_DATE}</TableHead>
-              <TableHead>{SYSADMIN_PAYMENTS_TEXTS.COL_ORGANIZATION}</TableHead>
-              <TableHead>{SYSADMIN_PAYMENTS_TEXTS.COL_PLAN}</TableHead>
-              <TableHead className="hidden md:table-cell">{SYSADMIN_PAYMENTS_TEXTS.COL_PLAN_TYPE}</TableHead>
-              <TableHead>{SYSADMIN_PAYMENTS_TEXTS.COL_AMOUNT}</TableHead>
-              <TableHead className="hidden sm:table-cell">{SYSADMIN_PAYMENTS_TEXTS.COL_METHOD}</TableHead>
-              <TableHead>{SYSADMIN_PAYMENTS_TEXTS.COL_STATUS}</TableHead>
-              <TableHead className="hidden lg:table-cell text-right">{SYSADMIN_PAYMENTS_TEXTS.COL_TRANSACTION_ID}</TableHead>
-            </tr>
-          </TableHeader>
-          <TableBody>
-            {tableLoading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <TableRow key={i} className="animate-pulse">
-                  <TableCell>
-                    <div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-800" />
-                  </TableCell>
-                  <TableCell>
-                    <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-800" />
-                  </TableCell>
-                  <TableCell>
-                    <div className="h-5 w-14 rounded-full bg-slate-200 dark:bg-slate-800" />
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    <div className="h-5 w-14 rounded-md bg-slate-200 dark:bg-slate-800" />
-                  </TableCell>
-                  <TableCell>
-                    <div className="h-4 w-14 rounded bg-slate-200 dark:bg-slate-800" />
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <div className="h-4 w-12 rounded bg-slate-200 dark:bg-slate-800" />
-                  </TableCell>
-                  <TableCell>
-                    <div className="h-5 w-14 rounded-full bg-slate-200 dark:bg-slate-800" />
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell text-right">
-                    <div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-800 ml-auto" />
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : payments.length === 0 ? (
-              <TableEmpty colSpan={8} message={SYSADMIN_PAYMENTS_TEXTS.EMPTY_PAYMENTS} />
-            ) : (
-              paginatedPayments.map((p) => {
-                const orgName =
-                  typeof p.organization === "object" && p.organization?.name
-                    ? p.organization.name
-                    : p.organizationName || SYSADMIN_PAYMENTS_TEXTS.UNKNOWN_ORG;
-                const dateStr = p.paidAt
-                  ? new Date(p.paidAt).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })
-                  : "-";
-                const txn = p.transactionId || "-";
-
-                return (
-                  <TableRow key={p._id || txn}>
-                    <TableCell>
-                      <div className="font-bold text-gray-900 dark:text-white">
-                        {p.invoiceNumber || `INV-${p._id?.slice(-6).toUpperCase()}`}
-                      </div>
-                      <div className="text-[10px] text-gray-400 flex items-center gap-1 mt-0.5">
-                        <Calendar className="w-3 h-3 text-gray-400 shrink-0" />
-                        <span>{dateStr}</span>
-                      </div>
-                    </TableCell>
-
-                    <TableCell>
-                      <div className="flex items-center gap-1.5 sm:gap-2">
-                        <div className="w-5.5 h-5.5 rounded-md bg-sky-50 dark:bg-sky-950/50 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
-                          <Building className="w-3 h-3" />
-                        </div>
-                        <span className="font-semibold text-gray-800 dark:text-gray-200 max-w-[140px] truncate">
-                          {orgName}
-                        </span>
-                      </div>
-                    </TableCell>
-
-                    <TableCell>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-100 dark:border-sky-800">
-                        {p.planName}
-                      </span>
-                    </TableCell>
-
-                    <TableCell className="hidden md:table-cell">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 capitalize border border-gray-200/80 dark:border-gray-700">
-                        {p.billingCycle || "Monthly"}
-                      </span>
-                    </TableCell>
-
-                    <TableCell>
-                      <span className="font-bold text-gray-900 dark:text-white">
-                        ₹{(p.amount || 0).toLocaleString()}
-                      </span>
-                    </TableCell>
-
-                    <TableCell className="hidden sm:table-cell text-gray-600 dark:text-gray-400 font-medium">
-                      {p.paymentMethod || "Card"}
-                    </TableCell>
-
-                    <TableCell>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        {p.status || "Paid"}
-                      </span>
-                    </TableCell>
-
-                    <TableCell className="hidden lg:table-cell text-right font-mono text-[10px] sm:text-[11px] text-gray-500">
-                      <button
-                        onClick={() => handleCopy(txn)}
-                        className="inline-flex items-center gap-1 hover:text-sky-600 cursor-pointer ml-auto"
-                        title={SYSADMIN_PAYMENTS_TEXTS.MSG_TXN_COPIED}
-                      >
-                        <span>{txn.length > 14 ? `${txn.substring(0, 14)}...` : txn}</span>
-                        {copiedId === txn ? (
-                          <Check className="w-3 h-3 text-emerald-500" />
-                        ) : (
-                          <Copy className="w-3 h-3 text-gray-400" />
-                        )}
-                      </button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-
-        {/* PAGINATION */}
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={payments.length}
-          pageSize={ITEMS_PER_PAGE}
-          itemLabel="payments"
-          onPageChange={setCurrentPage}
-          disabled={tableLoading}
-        />
-      </TableCard>
+      {/* PAYMENTS TABLE */}
+      <DataTable
+        data={paginatedPayments}
+        loading={tableLoading}
+        emptyMessage={SYSADMIN_PAYMENTS_TEXTS.EMPTY_PAYMENTS}
+        rowKey={(p: any) => p._id || p.transactionId || Math.random().toString()}
+        pagination={{ currentPage, totalPages, onPageChange: setCurrentPage }}
+        columns={[
+          {
+            key: "invoiceNumber",
+            header: SYSADMIN_PAYMENTS_TEXTS.COL_INVOICE_DATE,
+            render: (p: any) => {
+              const dateStr = p.paidAt
+                ? new Date(p.paidAt).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })
+                : "-";
+              return (
+                <div>
+                  <div className="font-bold text-gray-900 dark:text-white">
+                    {p.invoiceNumber || `INV-${p._id?.slice(-6).toUpperCase()}`}
+                  </div>
+                  <div className="text-[10px] text-gray-400 flex items-center gap-1 mt-0.5">
+                    <Calendar className="w-3 h-3 text-gray-400 shrink-0" />
+                    <span>{dateStr}</span>
+                  </div>
+                </div>
+              );
+            },
+          },
+          {
+            key: "organization",
+            header: SYSADMIN_PAYMENTS_TEXTS.COL_ORGANIZATION,
+            render: (p: any) => {
+              const orgName =
+                typeof p.organization === "object" && p.organization?.name
+                  ? p.organization.name
+                  : p.organizationName || SYSADMIN_PAYMENTS_TEXTS.UNKNOWN_ORG;
+              return (
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <div className="w-5.5 h-5.5 rounded-md bg-sky-50 dark:bg-sky-950/50 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+                    <Building className="w-3 h-3" />
+                  </div>
+                  <span className="font-semibold text-gray-800 dark:text-gray-200 max-w-[140px] truncate">
+                    {orgName}
+                  </span>
+                </div>
+              );
+            },
+          },
+          {
+            key: "planName",
+            header: SYSADMIN_PAYMENTS_TEXTS.COL_PLAN,
+            render: (p: any) => (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-100 dark:border-sky-800">
+                {p.planName}
+              </span>
+            ),
+          },
+          {
+            key: "billingCycle",
+            header: SYSADMIN_PAYMENTS_TEXTS.COL_PLAN_TYPE,
+            headerClassName: "hidden md:table-cell",
+            className: "hidden md:table-cell",
+            render: (p: any) => (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 capitalize border border-gray-200/80 dark:border-gray-700">
+                {p.billingCycle || "Monthly"}
+              </span>
+            ),
+          },
+          {
+            key: "amount",
+            header: SYSADMIN_PAYMENTS_TEXTS.COL_AMOUNT,
+            className: "font-bold text-gray-900 dark:text-white",
+            render: (p: any) => `₹${(p.amount || 0).toLocaleString()}`,
+          },
+          {
+            key: "paymentMethod",
+            header: SYSADMIN_PAYMENTS_TEXTS.COL_METHOD,
+            headerClassName: "hidden sm:table-cell",
+            className: "hidden sm:table-cell text-gray-600 dark:text-gray-400 font-medium",
+            render: (p: any) => p.paymentMethod || "Card",
+          },
+          {
+            key: "status",
+            header: SYSADMIN_PAYMENTS_TEXTS.COL_STATUS,
+            render: (p: any) => (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                {p.status || "Paid"}
+              </span>
+            ),
+          },
+          {
+            key: "transactionId",
+            header: SYSADMIN_PAYMENTS_TEXTS.COL_TRANSACTION_ID,
+            align: "right",
+            headerClassName: "hidden lg:table-cell",
+            className: "hidden lg:table-cell font-mono text-[10px] sm:text-[11px] text-gray-500",
+            render: (p: any) => {
+              const txn = p.transactionId || "-";
+              return (
+                <button
+                  onClick={() => handleCopy(txn)}
+                  className="inline-flex items-center gap-1 hover:text-sky-600 cursor-pointer ml-auto"
+                  title={SYSADMIN_PAYMENTS_TEXTS.MSG_TXN_COPIED}
+                >
+                  <span>{txn.length > 14 ? `${txn.substring(0, 14)}...` : txn}</span>
+                  {copiedId === txn ? (
+                    <Check className="w-3 h-3 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-3 h-3 text-gray-400" />
+                  )}
+                </button>
+              );
+            },
+          },
+        ] as DataTableColumn<any>[]}
+      />
     </div>
   );
 };

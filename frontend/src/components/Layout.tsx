@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState, useMemo } from "react";
 import Navbar from "./Navbar";
+import { CommandPalette } from "./common/CommandPalette";
 import Sidebar from "./Sidebar";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../store";
@@ -202,6 +203,7 @@ const Layout: React.FC<LayoutProps> = ({ user, onLogout }) => {
           </div>
         </main>
       </div>
+      <CommandPalette />
     </div>
   );
 };

@@ -27,8 +27,15 @@ export const taskService = {
     const { data } = await axiosInstance.get(API_ROUTES.TASKS.ANALYTICS);
     return data;
   },
-  addComment: async (id: string, text: string) => {
-    const { data } = await axiosInstance.post(API_ROUTES.TASKS.ADD_COMMENT(id), { text });
+  addComment: async (
+    id: string,
+    text: string,
+    images?: { fileData: string; fileName: string }[]
+  ) => {
+    const { data } = await axiosInstance.post(API_ROUTES.TASKS.ADD_COMMENT(id), {
+      text,
+      images,
+    });
     return data;
   },
   deleteComment: async (id: string, commentId: string) => {
@@ -82,6 +89,19 @@ export const taskService = {
       ? `${API_ROUTES.TASKS.VELOCITY_REPORT}?${params.toString()}`
       : API_ROUTES.TASKS.VELOCITY_REPORT;
     const { data } = await axiosInstance.get(url);
+    return data;
+  },
+  uploadAttachment: async (
+    id: string,
+    payload: { fileData: string; fileName: string; mimeType: string; size: number }
+  ) => {
+    const { data } = await axiosInstance.post(API_ROUTES.TASKS.ADD_ATTACHMENT(id), payload);
+    return data;
+  },
+  deleteAttachment: async (id: string, attachmentId: string) => {
+    const { data } = await axiosInstance.delete(
+      API_ROUTES.TASKS.DELETE_ATTACHMENT(id, attachmentId)
+    );
     return data;
   },
   linkTask: async (id: string, linkType: string, targetTaskId: string) => {

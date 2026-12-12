@@ -44,11 +44,6 @@ export const KanbanCard: React.FC<KanbanCardProps> = React.memo(({
     <div
       draggable
       onDragStart={(e) => handleDragStart(e, task._id)}
-      onClick={(e) => {
-        const target = e.target as HTMLElement;
-        if (target.closest("button") || target.closest("select")) return;
-        navigate(`/task/${task._id}`);
-      }}
       className={`[content-visibility:auto] [contain-intrinsic-size:0_130px] bg-white dark:bg-gray-950 border rounded-lg p-3.5 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3 group cursor-grab active:cursor-grabbing ${getIssueTypeLeftBorder(
         type
       )}`}
@@ -58,7 +53,10 @@ export const KanbanCard: React.FC<KanbanCardProps> = React.memo(({
         <div className="flex items-center justify-between mb-1.5">
           <div className="flex items-center gap-1.5">
             {getIssueTypeIcon(type)}
-            <span className="text-[11px] font-bold tracking-wider uppercase text-sky-700 dark:text-sky-300 bg-sky-100/80 dark:bg-sky-950/80 px-2 py-0.5 rounded border border-sky-200 dark:border-sky-800 select-all">
+            <span
+              onClick={() => navigate(`/task/${task._id}`)}
+              className="text-[11px] font-bold tracking-wider uppercase text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 px-2 py-0.5 rounded border border-sky-200/80 dark:border-sky-800 hover:underline cursor-pointer"
+            >
               {task.key || `PM-${task._id ? task._id.slice(-4).toUpperCase() : "TASK"}`}
             </span>
           </div>
@@ -102,8 +100,8 @@ export const KanbanCard: React.FC<KanbanCardProps> = React.memo(({
       </div>
 
       {/* Bottom Row: Attributes & Transitions */}
-      <div className="flex items-center justify-between pt-2 border-t border-gray-50 dark:border-gray-800 mt-1">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-50 dark:border-gray-800 mt-1">
+        <div className="flex items-center gap-2 min-w-0">
           {/* Priority */}
           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${getPriorityStyle(task.priority)}`}>
             {task.priority || "Low"}

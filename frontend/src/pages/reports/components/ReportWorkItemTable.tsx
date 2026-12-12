@@ -13,18 +13,16 @@ import {
 } from "lucide-react";
 import { ITask, ReportWorkItemTableProps } from "../../../types";
 import { getPriorityStyle } from "../../../utils";
+import { taskService } from "../../../services/taskService";
+import { useBoard } from "../../../context/BoardContext";
+import { toast } from "react-toastify";
 import {
   FilterSelect,
   SearchInput,
-  Pagination,
-  TableCard,
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableEmpty,
+  DataTable,
+  DataTableColumn,
 } from "../../../components/ui";
-import { REPORT_TABLE_TEXTS } from "../../../constants/uiTexts";
+import { REPORT_TABLE_TEXTS, REPORT_WORK_ITEM_EXTRA_TEXTS } from "../../../constants/uiTexts";
 
 export const ReportWorkItemTable: React.FC<ReportWorkItemTableProps> = ({
   tasks,
@@ -32,6 +30,12 @@ export const ReportWorkItemTable: React.FC<ReportWorkItemTableProps> = ({
   onSelectTask,
 }) => {
   const [search, setSearch] = useState("");
+  const { currentBoard } = useBoard();
+  const statusOptions =
+    currentBoard?.statuses && currentBoard.statuses.length > 0
+      ? currentBoard.statuses
+      : ["To Do", "In Progress", "In Review", "Done"];
+
   const [selectedType, setSelectedType] = useState("all");
   const [selectedPriority, setSelectedPriority] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -137,168 +141,154 @@ export const ReportWorkItemTable: React.FC<ReportWorkItemTableProps> = ({
   };
 
   return (
-    <TableCard>
-      {/* Table Header Controls */}
-      <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-            {REPORT_TABLE_TEXTS.TITLE}
-          </h3>
-        </div>
+    <DataTable
+      data={paginatedTasks}
+      loading={loading && paginatedTasks.length === 0}
+      emptyMessage={REPORT_TABLE_TEXTS.EMPTY_REPORTS}
+      onRowClick={(t) => onSelectTask?.(t)}
+      pagination={{ currentPage, totalPages, onPageChange: setCurrentPage }}
+      header={
+        <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+              {REPORT_TABLE_TEXTS.TITLE}
+            </h3>
+          </div>
 
-        {/* Action Controls & Filters */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Search Input */}
-          <SearchInput
-            value={search}
-            onChange={(val) => {
-              setSearch(val);
-              setCurrentPage(1);
-            }}
-            placeholder="Filter summary or key..."
-            className="w-44 sm:w-56"
-          />
-
-          {/* Type Filter */}
-          <FilterSelect
-            label="Type"
-            value={selectedType}
-            options={typeOptions}
-            onChange={(val) => {
-              setSelectedType(val);
-              setCurrentPage(1);
-            }}
-          />
-
-          {/* Priority Filter */}
-          <FilterSelect
-            label="Priority"
-            value={selectedPriority}
-            options={priorityOptions}
-            onChange={(val) => {
-              setSelectedPriority(val);
-              setCurrentPage(1);
-            }}
-          />
-
-          {/* Export Button */}
-          <button
-            onClick={handleExportCSV}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors cursor-pointer"
-            title="Export report to CSV"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>{REPORT_TABLE_TEXTS.BTN_EXPORT_CSV}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Table Data */}
-      <Table>
-        <TableHeader>
-          <tr>
-            <TableHead>{REPORT_TABLE_TEXTS.COL_KEY}</TableHead>
-            <TableHead>{REPORT_TABLE_TEXTS.COL_TYPE}</TableHead>
-            <TableHead>{REPORT_TABLE_TEXTS.COL_PRIORITY}</TableHead>
-            <TableHead>{REPORT_TABLE_TEXTS.COL_SUMMARY}</TableHead>
-            <TableHead>{REPORT_TABLE_TEXTS.COL_STATUS}</TableHead>
-            <TableHead>{REPORT_TABLE_TEXTS.COL_ASSIGNEE}</TableHead>
-          </tr>
-        </TableHeader>
-        <TableBody>
-          {loading && paginatedTasks.length === 0 ? (
-            Array.from({ length: 5 }).map((_, i) => (
-              <tr key={i} className="animate-pulse border-b border-gray-100 dark:border-gray-800">
-                <td className="px-3 sm:px-5 py-3.5"><div className="h-4 w-20 rounded bg-slate-200 dark:bg-slate-800" /></td>
-                <td className="px-3 sm:px-5 py-3.5"><div className="h-4 w-16 rounded bg-slate-200 dark:bg-slate-800" /></td>
-                <td className="px-3 sm:px-5 py-3.5"><div className="h-4 w-16 rounded-full bg-slate-200 dark:bg-slate-800" /></td>
-                <td className="px-3 sm:px-5 py-3.5"><div className="h-4 w-48 rounded bg-slate-200 dark:bg-slate-800" /></td>
-                <td className="px-3 sm:px-5 py-3.5"><div className="h-4 w-20 rounded-md bg-slate-200 dark:bg-slate-800" /></td>
-                <td className="px-3 sm:px-5 py-3.5"><div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-800" /></td>
-              </tr>
-            ))
-          ) : paginatedTasks.length === 0 ? (
-            <TableEmpty
-              colSpan={6}
-              message={REPORT_TABLE_TEXTS.EMPTY_REPORTS}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <SearchInput
+              value={search}
+              onChange={(val) => {
+                setSearch(val);
+                setCurrentPage(1);
+              }}
+              placeholder={REPORT_WORK_ITEM_EXTRA_TEXTS.SEARCH_PLACEHOLDER}
+              className="w-44 sm:w-56"
             />
-          ) : (
-              paginatedTasks.map((t) => {
-                const key = t.key || (t._id ? `PM-${t._id.slice(-4).toUpperCase()}` : "TASK");
-                const type = t.issueType || "Task";
-                const priority = t.priority || "Low";
-                const status = t.status || (t.completed ? "Done" : "To Do");
-                const assigneeName =
-                  typeof t.assignee === "object" && t.assignee?.name
-                    ? t.assignee.name
-                    : "Unassigned";
-
-                return (
-                  <tr
-                    key={t._id}
-                    onClick={() => onSelectTask?.(t)}
-                    className="hover:bg-sky-50/40 dark:hover:bg-gray-800/40 cursor-pointer transition-colors group"
-                  >
-                    {/* Work item key */}
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="font-bold text-sky-600 dark:text-sky-400 group-hover:underline flex items-center gap-1">
-                        {key}
-                        <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </span>
-                    </td>
-
-                    {/* Work type */}
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <div className="flex items-center gap-1.5 font-medium text-gray-700 dark:text-gray-300">
-                        {getWorkTypeIcon(type)}
-                        <span>{type}</span>
-                      </div>
-                    </td>
-
-                    {/* Priority */}
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <div className="flex items-center gap-1.5 font-medium">
-                        {getPriorityIcon(priority)}
-                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border uppercase ${getPriorityStyle(priority)}`}>
-                          {priority}
-                        </span>
-                      </div>
-                    </td>
-
-                    {/* Issue Summary */}
-                    <td className="py-3 px-4 max-w-md">
-                      <p className="font-medium text-gray-800 dark:text-gray-200 line-clamp-1 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                        {t.title}
-                      </p>
-                    </td>
-
-                    {/* Status */}
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">
-                        {status}
-                      </span>
-                    </td>
-
-                    {/* Assignee */}
-                    <td className="py-3 px-4 whitespace-nowrap text-gray-600 dark:text-gray-400">
-                      {assigneeName}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-
-      {/* Pagination Footer */}
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        itemLabel="items"
-        onPageChange={setCurrentPage}
-      />
-    </TableCard>
+            <FilterSelect
+              label={REPORT_WORK_ITEM_EXTRA_TEXTS.FILTER_TYPE_LABEL}
+              value={selectedType}
+              options={typeOptions}
+              onChange={(val) => {
+                setSelectedType(val);
+                setCurrentPage(1);
+              }}
+            />
+            <FilterSelect
+              label={REPORT_WORK_ITEM_EXTRA_TEXTS.FILTER_PRIORITY_LABEL}
+              value={selectedPriority}
+              options={priorityOptions}
+              onChange={(val) => {
+                setSelectedPriority(val);
+                setCurrentPage(1);
+              }}
+            />
+            <button
+              onClick={handleExportCSV}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors cursor-pointer"
+              title={REPORT_WORK_ITEM_EXTRA_TEXTS.EXPORT_TITLE}
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{REPORT_TABLE_TEXTS.BTN_EXPORT_CSV}</span>
+            </button>
+          </div>
+        </div>
+      }
+      columns={[
+        {
+          key: "key",
+          header: REPORT_TABLE_TEXTS.COL_KEY,
+          render: (t: any) => {
+            const key = t.key || (t._id ? `PM-${t._id.slice(-4).toUpperCase()}` : "TASK");
+            return (
+              <span className="font-bold text-sky-600 dark:text-sky-400 flex items-center gap-1">
+                {key}
+                <ExternalLink className="w-3 h-3 opacity-60" />
+              </span>
+            );
+          },
+        },
+        {
+          key: "issueType",
+          header: REPORT_TABLE_TEXTS.COL_TYPE,
+          render: (t: any) => {
+            const type = t.issueType || "Task";
+            return (
+              <div className="flex items-center gap-1.5 font-medium text-gray-700 dark:text-gray-300">
+                {getWorkTypeIcon(type)}
+                <span>{type}</span>
+              </div>
+            );
+          },
+        },
+        {
+          key: "priority",
+          header: REPORT_TABLE_TEXTS.COL_PRIORITY,
+          render: (t: any) => {
+            const priority = t.priority || "Low";
+            return (
+              <div className="flex items-center gap-1.5 font-medium">
+                {getPriorityIcon(priority)}
+                <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border uppercase ${getPriorityStyle(priority)}`}>
+                  {priority}
+                </span>
+              </div>
+            );
+          },
+        },
+        {
+          key: "title",
+          header: REPORT_TABLE_TEXTS.COL_SUMMARY,
+          className: "max-w-md whitespace-normal",
+          render: (t: any) => (
+            <p className="font-medium text-gray-800 dark:text-gray-200 line-clamp-1">
+              {t.title}
+            </p>
+          ),
+        },
+        {
+          key: "status",
+          header: REPORT_TABLE_TEXTS.COL_STATUS,
+          render: (t: any) => {
+            const status = t.status || (t.completed ? "Done" : "To Do");
+            return (
+              <select
+                value={status}
+                onClick={(e) => e.stopPropagation()}
+                onChange={async (e) => {
+                  e.stopPropagation();
+                  const nextStatus = e.target.value;
+                  try {
+                    await taskService.updateTask(t._id, {
+                      status: nextStatus,
+                      completed: nextStatus === "Done",
+                    });
+                    t.status = nextStatus;
+                    toast.success(`Status updated to "${nextStatus}"`);
+                  } catch {
+                    toast.error("Failed to update status");
+                  }
+                }}
+                aria-label="Change task status"
+                className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer"
+              >
+                {statusOptions.map((st: string) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            );
+          },
+        },
+        {
+          key: "assignee",
+          header: REPORT_TABLE_TEXTS.COL_ASSIGNEE,
+          className: "text-gray-600 dark:text-gray-400",
+          render: (t: any) =>
+            typeof t.assignee === "object" && t.assignee?.name ? t.assignee.name : "Unassigned",
+        },
+      ] as DataTableColumn<any>[]}
+    />
   );
 };

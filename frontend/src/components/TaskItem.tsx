@@ -12,7 +12,9 @@ import axiosInstance from "../config";
 import { TaskItemProps } from "../types";
 import { getPriorityStyle } from "../utils";
 import { CONSOLE_ERRORS } from "../constants/messages";
+import { CONFIRM_DELETE_TEXTS } from "../constants/uiTexts";
 import { ConfirmationModal } from "./ui/ConfirmationModal";
+import { InlineAssigneeSelect } from "./common/InlineAssigneeSelect";
 
 const TaskItem: React.FC<TaskItemProps> = ({
   task,
@@ -88,12 +90,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
   return (
     <>
       <div
-        onClick={(e) => {
-          const target = e.target as HTMLElement;
-          if (target.closest("button") || target.closest("select")) return;
-          navigate(`/task/${task._id}`);
-        }}
-        className={`flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white dark:bg-gray-900 hover:bg-sky-50/40 dark:hover:bg-gray-800/40 rounded-xl border border-sky-100/70 dark:border-gray-800 shadow-sm transition-all duration-200 cursor-pointer gap-3 border-l-4 ${
+        className={`flex flex-col sm:flex-row sm:items-center justify-between px-3.5 py-2.5 bg-white dark:bg-gray-900 hover:bg-gray-50/60 dark:hover:bg-gray-800/40 rounded-lg border border-gray-200/80 dark:border-gray-800 transition-colors gap-3 border-l-4 ${
           task.priority === "High"
             ? "border-l-rose-500"
             : task.priority === "Medium"
@@ -104,7 +101,10 @@ const TaskItem: React.FC<TaskItemProps> = ({
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <CheckSquare className="w-4 h-4 text-sky-500 fill-sky-50 dark:fill-sky-950/20 shrink-0" />
 
-          <span className="text-[11px] font-bold text-sky-700 dark:text-sky-300 bg-sky-100/80 dark:bg-sky-950/80 px-2 py-0.5 rounded border border-sky-200 dark:border-sky-800 select-all shrink-0">
+          <span
+            onClick={() => navigate(`/task/${task._id}`)}
+            className="text-[11px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 px-2 py-0.5 rounded border border-sky-200/80 dark:border-sky-800 hover:underline cursor-pointer shrink-0"
+          >
             {task.key ||
               `PM-${task._id ? task._id.slice(-4).toUpperCase() : "TASK"}`}
           </span>
@@ -131,25 +131,11 @@ const TaskItem: React.FC<TaskItemProps> = ({
         </div>
 
         <div className="flex items-center gap-3.5 text-xs shrink-0 flex-wrap sm:flex-nowrap justify-between sm:justify-end">
-          {task.assignee && (
-            <div
-              className="w-6 h-6 rounded-full bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 flex items-center justify-center font-extrabold text-[9px] border border-sky-200 dark:border-gray-800 uppercase shrink-0"
-              title={`Assigned to: ${
-                typeof task.assignee === "object"
-                  ? task.assignee.name
-                  : "Team Member"
-              }`}
-            >
-              {typeof task.assignee === "object" && task.assignee.name
-                ? task.assignee.name
-                    .split(/\s+/)
-                    .map((n) => n[0])
-                    .join("")
-                    .toUpperCase()
-                    .slice(0, 2)
-                : "U"}
-            </div>
-          )}
+          <InlineAssigneeSelect
+            taskId={task._id!}
+            assignee={task.assignee}
+            onUpdated={onRefresh}
+          />
 
           <select
             value={task.status || (isCompleted ? "Done" : "To Do")}
@@ -165,13 +151,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
                 console.error(CONSOLE_ERRORS.SET_STATUS_ERROR, error);
               }
             }}
-            className={`px-2 py-1 rounded text-xs font-bold border border-sky-100 dark:border-gray-800 cursor-pointer focus:outline-none bg-white dark:bg-gray-900 ${
-              (task.status || "").toLowerCase() === "done" || task.completed
-                ? "text-green-700 bg-green-50 dark:bg-green-950/20"
-                : task.status === "In Progress"
-                ? "text-amber-700 bg-amber-50 dark:bg-amber-950/20"
-                : "text-sky-700 bg-sky-50 dark:bg-sky-950/20"
-            }`}
+            className="px-2 py-1 rounded text-xs font-semibold border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-900 cursor-pointer focus:outline-none focus:ring-1 focus:ring-sky-500"
           >
             {statuses.map((s) => (
               <option key={s} value={s}>
@@ -239,11 +219,11 @@ const TaskItem: React.FC<TaskItemProps> = ({
         title="Delete Task"
         message={
           <>
-            Are you sure you want to delete task{" "}
+            {CONFIRM_DELETE_TEXTS.TASK_PREFIX}{" "}
             <span className="font-bold text-sky-600 dark:text-sky-400">
               {task.key ? `${task.key} - ${task.title}` : task.title}
             </span>
-            ? This action cannot be undone.
+            {CONFIRM_DELETE_TEXTS.TASK_SUFFIX}
           </>
         }
         confirmText="Delete Task"

@@ -56,6 +56,9 @@ export const API_ROUTES = {
     WORKLOG_EXPORT: "/api/tasks/gp/worklogs/export",
     WORKLOAD_REPORT: "/api/tasks/gp/reports/workload",
     VELOCITY_REPORT: "/api/tasks/gp/reports/velocity",
+    ADD_ATTACHMENT: (id: string) => `/api/tasks/${id}/attachments`,
+    DELETE_ATTACHMENT: (id: string, attachmentId: string) =>
+      `/api/tasks/${id}/attachments/${attachmentId}`,
     LINK: (id: string) => `/api/tasks/${id}/links`,
     UNLINK: (id: string, linkId: string) => `/api/tasks/${id}/links/${linkId}`,
   },

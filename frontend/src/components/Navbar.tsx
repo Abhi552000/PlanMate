@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Settings, Menu } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import { ROUTES } from "../constants/routeConstant";
 import { INotification, NavbarProps } from "../types";
 import { notificationService } from "../services/notificationService";
@@ -167,6 +167,21 @@ const Navbar: React.FC<NavbarProps> = ({
 
         {/* RIGHT SIDE */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
+            className="hidden sm:inline-flex items-center gap-2 h-8 px-2.5 text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/70 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg transition-colors cursor-pointer"
+            aria-label="Open command palette"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span>Search</span>
+            <kbd className="text-[10px] font-semibold text-gray-400 bg-white dark:bg-gray-900 px-1 py-0.5 rounded border border-gray-200 dark:border-gray-700">
+              {typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
+                ? "⌘K"
+                : "Ctrl+K"}
+            </kbd>
+          </button>
+
           {/* Dark mode toggle */}
           <button
             onClick={() => {
@@ -184,14 +199,6 @@ const Navbar: React.FC<NavbarProps> = ({
             aria-label="Toggle dark mode"
           >
             {isDark ? "☀️" : "🌙"}
-          </button>
-
-          <button
-            className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-sky-500 dark:hover:text-sky-400 transition-colors duration-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full cursor-pointer"
-            onClick={() => navigate(ROUTES.PROFILE)}
-            aria-label="Settings"
-          >
-            <Settings className="w-4.5 h-4.5" />
           </button>
 
           {/* Notifications Dropdown */}

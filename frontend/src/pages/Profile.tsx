@@ -1,25 +1,31 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import {
-  Lock,
-  LogOut,
-  Mail,
-  Save,
-  Shield,
-  User,
-  CheckCircle2,
-} from "lucide-react";
 import { authService } from "../services/authService";
 import { ProfileProps } from "../types";
+import { PROFILE_TEXTS } from "../constants/uiTexts";
+import { Button, Input } from "../components/ui";
 
 const Profile: React.FC<ProfileProps> = ({ setCurrentUser, onLogout }) => {
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
 
-  const [profile, setProfile] = useState<{ name: string; email: string }>({
+  const [profile, setProfile] = useState<{
+    name: string;
+    email: string;
+    role: string;
+    customRoleName: string;
+    organizationName: string;
+    status: string;
+    createdAt: string;
+  }>({
     name: "",
     email: "",
+    role: "",
+    customRoleName: "",
+    organizationName: "",
+    status: "active",
+    createdAt: "",
   });
   const [password, setPassword] = useState({
     current: "",
@@ -37,12 +43,25 @@ const Profile: React.FC<ProfileProps> = ({ setCurrentUser, onLogout }) => {
       .getMe()
       .then((data) => {
         if (data.success && data.user) {
-          setProfile({ name: data.user.name || "", email: data.user.email || "" });
+          const u = data.user;
+          setProfile({
+            name: u.name || "",
+            email: u.email || "",
+            role: u.role || "",
+            customRoleName:
+              typeof u.customRole === "object" && u.customRole?.name ? u.customRole.name : "",
+            organizationName:
+              typeof u.organization === "object" && u.organization?.name
+                ? u.organization.name
+                : u.organizationName || "",
+            status: u.status || "active",
+            createdAt: u.createdAt || "",
+          });
         } else {
-          toast.error(data.message || "Failed to load profile details");
+          toast.error(data.message || PROFILE_TEXTS.ERR_LOAD);
         }
       })
-      .catch(() => toast.error("Unable to load the profile"))
+      .catch(() => toast.error(PROFILE_TEXTS.ERR_LOAD_CATCH))
       .finally(() => setLoading(false));
   }, []);
 
@@ -50,10 +69,10 @@ const Profile: React.FC<ProfileProps> = ({ setCurrentUser, onLogout }) => {
     e.preventDefault();
     const trimmedName = profile.name?.trim();
     if (!trimmedName) {
-      return toast.error("Full name cannot be empty");
+      return toast.error(PROFILE_TEXTS.ERR_NAME_EMPTY);
     }
     if (trimmedName.length < 2) {
-      return toast.error("Full name must be at least 2 characters");
+      return toast.error(PROFILE_TEXTS.ERR_NAME_SHORT);
     }
 
     setSavingProfile(true);
@@ -71,12 +90,12 @@ const Profile: React.FC<ProfileProps> = ({ setCurrentUser, onLogout }) => {
             trimmedName
           )}&background=random`,
         }));
-        toast.success("Profile Updated Successfully");
+        toast.success(PROFILE_TEXTS.SUCCESS_PROFILE);
       } else {
-        toast.error(data.message || "Profile update failed");
+        toast.error(data.message || PROFILE_TEXTS.ERR_PROFILE_UPDATE);
       }
     } catch (err: any) {
-      toast.error(err.response?.data?.message || "Profile update failed");
+      toast.error(err.response?.data?.message || PROFILE_TEXTS.ERR_PROFILE_UPDATE);
     } finally {
       setSavingProfile(false);
     }
@@ -85,19 +104,19 @@ const Profile: React.FC<ProfileProps> = ({ setCurrentUser, onLogout }) => {
   const changePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!password.current) {
-      return toast.error("Current password is required");
+      return toast.error(PROFILE_TEXTS.ERR_CURRENT_PWD);
     }
     if (!password.new) {
-      return toast.error("New password is required");
+      return toast.error(PROFILE_TEXTS.ERR_NEW_PWD);
     }
     if (password.new.length < 8) {
-      return toast.error("New password must be at least 8 characters long");
+      return toast.error(PROFILE_TEXTS.ERR_NEW_PWD_SHORT);
     }
     if (password.new === password.current) {
-      return toast.error("New password must be different from current password");
+      return toast.error(PROFILE_TEXTS.ERR_PWD_SAME);
     }
     if (password.new !== password.confirm) {
-      return toast.error("New password and confirm password do not match");
+      return toast.error(PROFILE_TEXTS.ERR_PWD_MISMATCH);
     }
 
     setChangingPassword(true);
@@ -108,13 +127,13 @@ const Profile: React.FC<ProfileProps> = ({ setCurrentUser, onLogout }) => {
       });
 
       if (data.success) {
-        toast.success("Password Changed Successfully");
+        toast.success(PROFILE_TEXTS.SUCCESS_PWD);
         setPassword({ current: "", new: "", confirm: "" });
       } else {
-        toast.error(data.message || "Password change failed");
+        toast.error(data.message || PROFILE_TEXTS.ERR_PWD_UPDATE);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Password change failed");
+      toast.error(error.response?.data?.message || PROFILE_TEXTS.ERR_PWD_UPDATE);
     } finally {
       setChangingPassword(false);
     }
@@ -123,261 +142,275 @@ const Profile: React.FC<ProfileProps> = ({ setCurrentUser, onLogout }) => {
   if (loading) {
     return (
       <div className="w-full space-y-6 font-sans animate-pulse select-none">
-        {/* Header Skeleton */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-100/50 dark:border-gray-800 pb-4">
-          <div className="space-y-2">
-            <div className="h-7 w-48 rounded-lg bg-slate-200 dark:bg-slate-800" />
-            <div className="h-4 w-72 rounded bg-slate-100 dark:bg-slate-800/60" />
-          </div>
-          <div className="h-9 w-28 rounded-xl bg-slate-200 dark:bg-slate-800" />
+        <div className="border-b border-gray-200 dark:border-gray-800 pb-4 space-y-2">
+          <div className="h-6 w-40 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-3.5 w-64 rounded bg-slate-100 dark:bg-slate-800/60" />
         </div>
-
-        {/* Cards Grid Skeleton */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {[1, 2].map((i) => (
-            <div
-              key={i}
-              className="bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-800 p-5 sm:p-6 space-y-5"
-            >
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-gray-800 pb-4">
-                <div className="h-6 w-40 rounded bg-slate-200 dark:bg-slate-800" />
-                <div className="h-8 w-16 rounded-xl bg-slate-200 dark:bg-slate-800" />
-              </div>
-              <div className="space-y-4 pt-1">
-                <div className="h-10 w-full rounded-xl bg-slate-100 dark:bg-slate-800/60" />
-                <div className="h-10 w-full rounded-xl bg-slate-100 dark:bg-slate-800/60" />
-              </div>
+        {[1, 2].map((i) => (
+          <div key={i} className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="space-y-2">
+              <div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="h-3 w-48 rounded bg-slate-100 dark:bg-slate-800/60" />
             </div>
-          ))}
-        </div>
+            <div className="md:col-span-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg p-5 space-y-4">
+              <div className="h-9 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+              <div className="h-9 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
 
-  const initial = profile.name ? profile.name.charAt(0).toUpperCase() : "U";
+  const displayRole =
+    profile.role === "system_admin"
+      ? PROFILE_TEXTS.ROLE_SYSTEM_ADMIN
+      : profile.role === "org_admin"
+        ? PROFILE_TEXTS.ROLE_ORG_ADMIN
+        : profile.customRoleName || PROFILE_TEXTS.ROLE_MEMBER;
+
+  const displayStatus =
+    profile.status === "pending"
+      ? PROFILE_TEXTS.STATUS_PENDING
+      : profile.status === "rejected" || profile.status === "inactive"
+        ? PROFILE_TEXTS.STATUS_INACTIVE
+        : PROFILE_TEXTS.STATUS_ACTIVE;
+
+  const memberSince = profile.createdAt
+    ? new Date(profile.createdAt).toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    })
+    : PROFILE_TEXTS.FALLBACK_NA;
+
+  const initials = (profile.name || "U")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("");
 
   return (
-    <div className="w-full space-y-6 font-sans">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-100/50 dark:border-gray-800 pb-4">
+    <div className="w-full space-y-7 font-sans">
+      {/* Page Header */}
+      <div className="border-b border-gray-200 dark:border-gray-800 pb-4">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">
+          {PROFILE_TEXTS.TITLE}
+        </h1>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          {PROFILE_TEXTS.SUBTITLE}
+        </p>
+      </div>
+
+      {/* Profile Section */}
+      <section className="flex flex-col gap-3">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Account Settings
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Manage your personal information, email address, and security credentials
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            {PROFILE_TEXTS.SECTION_PROFILE_TITLE}
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            {PROFILE_TEXTS.SECTION_PROFILE_DESC}
           </p>
         </div>
 
-        {onLogout && (
-          <button
-            onClick={onLogout}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-xl border border-rose-200 dark:border-rose-900/50 transition-colors cursor-pointer self-start sm:self-auto"
-          >
-            <LogOut className="w-4 h-4" />
-            Sign Out
-          </button>
-        )}
-      </div>
-
-      {/* Profile Cards Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Personal Information */}
-        <section className="bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-800 shadow-2xs p-5 sm:p-6 flex flex-col justify-between">
-          <form onSubmit={saveProfile} className="space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-gray-800 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold text-base shrink-0 border border-sky-100 dark:border-sky-900/50">
-                  {initial}
-                </div>
-                <div>
-                  <h2 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">
-                    Personal Information
-                  </h2>
-                  <p className="text-xs text-gray-400 dark:text-gray-500">
-                    Update your display name and view email
+        <form
+          onSubmit={saveProfile}
+          className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg overflow-hidden"
+        >
+          <div className="p-5 space-y-5">
+            {/* Compact Identity Row */}
+            <div className="flex items-center gap-3.5 pb-4 border-b border-gray-100 dark:border-gray-800">
+              <div className="w-11 h-11 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold text-sm shrink-0">
+                {initials}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                    {profile.name || PROFILE_TEXTS.FALLBACK_NA}
                   </p>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={savingProfile}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-sky-500 hover:bg-sky-600 rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {savingProfile ? (
-                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Save className="w-3.5 h-3.5" />
-                )}
-                Save
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              {/* Full Name */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="profile-name"
-                  className="block text-xs font-semibold text-gray-700 dark:text-gray-300"
-                >
-                  Full Name
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="profile-name"
-                    type="text"
-                    required
-                    value={profile.name}
-                    onChange={(e) =>
-                      setProfile({ ...profile, name: e.target.value })
-                    }
-                    placeholder="Enter your full name"
-                    className="w-full h-10 pl-10 pr-3 text-xs sm:text-sm bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 transition-all"
-                  />
-                </div>
-              </div>
-
-              {/* Email Address */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="profile-email"
-                    className="block text-xs font-semibold text-gray-700 dark:text-gray-300"
-                  >
-                    Email Address
-                  </label>
-                  <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium">
-                    Read-only
+                  <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300">
+                    {displayRole}
                   </span>
                 </div>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="profile-email"
-                    type="email"
-                    disabled
-                    value={profile.email}
-                    className="w-full h-10 pl-10 pr-3 text-xs sm:text-sm bg-gray-50 dark:bg-gray-800/50 border border-slate-200 dark:border-gray-700 rounded-xl text-gray-500 dark:text-gray-400 cursor-not-allowed select-none"
-                  />
-                </div>
-                <p className="text-[11px] text-gray-400 dark:text-gray-500">
-                  Your email address is managed through your organization account.
+                <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                  {profile.email}
                 </p>
               </div>
             </div>
-          </form>
-        </section>
 
-        {/* Security & Password */}
-        <section className="bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-800 shadow-2xs p-5 sm:p-6 flex flex-col justify-between">
-          <form onSubmit={changePassword} className="space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-gray-800 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold shrink-0 border border-amber-100 dark:border-amber-900/50">
-                  <Shield className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">
-                    Password & Security
-                  </h2>
-                  <p className="text-xs text-gray-400 dark:text-gray-500">
-                    Change and strengthen your account password
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={changingPassword}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-sky-500 hover:bg-sky-600 rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-name"
+                className="block text-xs font-medium text-gray-700 dark:text-gray-300"
               >
-                {changingPassword ? (
-                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                )}
-                Update
-              </button>
+                {PROFILE_TEXTS.LABEL_NAME}
+              </label>
+              <Input
+                id="profile-name"
+                type="text"
+                required
+                value={profile.name}
+                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                placeholder={PROFILE_TEXTS.PLACEHOLDER_NAME}
+              />
             </div>
 
-            <div className="space-y-4">
-              {/* Current Password */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="current-password"
-                  className="block text-xs font-semibold text-gray-700 dark:text-gray-300"
-                >
-                  Current Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="current-password"
-                    type="password"
-                    required
-                    value={password.current}
-                    onChange={(e) =>
-                      setPassword({ ...password, current: e.target.value })
-                    }
-                    placeholder="Enter current password"
-                    className="w-full h-10 pl-10 pr-3 text-xs sm:text-sm bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 transition-all"
-                  />
-                </div>
-              </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-email"
+                className="block text-xs font-medium text-gray-700 dark:text-gray-300"
+              >
+                {PROFILE_TEXTS.LABEL_EMAIL}
+              </label>
+              <Input
+                id="profile-email"
+                type="email"
+                disabled
+                value={profile.email}
+                className="bg-gray-50 dark:bg-gray-800/60 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+              />
+            </div>
+          </div>
 
-              {/* New Password */}
+          <div className="px-5 py-3 bg-gray-50/70 dark:bg-gray-950/40 border-t border-gray-100 dark:border-gray-800 flex justify-end">
+            <Button type="submit" variant="primary" size="sm" loading={savingProfile}>
+              {savingProfile ? PROFILE_TEXTS.BTN_SAVING : PROFILE_TEXTS.BTN_SAVE}
+            </Button>
+          </div>
+        </form>
+      </section>
+
+      <div className="border-t border-gray-200 dark:border-gray-800" />
+
+      {/* Account Overview Section */}
+      <section className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            {PROFILE_TEXTS.SECTION_ACCOUNT_TITLE}
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            {PROFILE_TEXTS.SECTION_ACCOUNT_DESC}
+          </p>
+        </div>
+
+        <div className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg divide-y divide-gray-100 dark:divide-gray-800">
+          <div className="px-5 py-3.5 grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div>
+              <p className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                {PROFILE_TEXTS.LABEL_WORKSPACE}
+              </p>
+              <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-0.5 truncate">
+                {profile.organizationName || PROFILE_TEXTS.FALLBACK_NA}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                {PROFILE_TEXTS.LABEL_ROLE}
+              </p>
+              <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                {displayRole}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                {PROFILE_TEXTS.LABEL_STATUS}
+              </p>
+              <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                {displayStatus}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                {PROFILE_TEXTS.LABEL_MEMBER_SINCE}
+              </p>
+              <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                {memberSince}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="border-t border-gray-200 dark:border-gray-800" />
+
+      {/* Security / Password Section */}
+      <section className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            {PROFILE_TEXTS.SECTION_SECURITY_TITLE}
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            {PROFILE_TEXTS.SECTION_SECURITY_DESC}
+          </p>
+        </div>
+
+        <form
+          onSubmit={changePassword}
+          className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg overflow-hidden"
+        >
+          <div className="p-5 space-y-4">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="current-password"
+                className="block text-xs font-medium text-gray-700 dark:text-gray-300"
+              >
+                {PROFILE_TEXTS.LABEL_CURRENT_PASSWORD}
+              </label>
+              <Input
+                id="current-password"
+                type="password"
+                required
+                value={password.current}
+                onChange={(e) => setPassword({ ...password, current: e.target.value })}
+                placeholder={PROFILE_TEXTS.PLACEHOLDER_CURRENT_PASSWORD}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label
                   htmlFor="new-password"
-                  className="block text-xs font-semibold text-gray-700 dark:text-gray-300"
+                  className="block text-xs font-medium text-gray-700 dark:text-gray-300"
                 >
-                  New Password
+                  {PROFILE_TEXTS.LABEL_NEW_PASSWORD}
                 </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="new-password"
-                    type="password"
-                    required
-                    value={password.new}
-                    onChange={(e) =>
-                      setPassword({ ...password, new: e.target.value })
-                    }
-                    placeholder="Minimum 8 characters"
-                    className="w-full h-10 pl-10 pr-3 text-xs sm:text-sm bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 transition-all"
-                  />
-                </div>
+                <Input
+                  id="new-password"
+                  type="password"
+                  required
+                  value={password.new}
+                  onChange={(e) => setPassword({ ...password, new: e.target.value })}
+                  placeholder={PROFILE_TEXTS.PLACEHOLDER_NEW_PASSWORD}
+                />
               </div>
 
-              {/* Confirm Password */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="confirm-password"
-                  className="block text-xs font-semibold text-gray-700 dark:text-gray-300"
+                  className="block text-xs font-medium text-gray-700 dark:text-gray-300"
                 >
-                  Confirm New Password
+                  {PROFILE_TEXTS.LABEL_CONFIRM_PASSWORD}
                 </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="confirm-password"
-                    type="password"
-                    required
-                    value={password.confirm}
-                    onChange={(e) =>
-                      setPassword({ ...password, confirm: e.target.value })
-                    }
-                    placeholder="Re-enter new password"
-                    className="w-full h-10 pl-10 pr-3 text-xs sm:text-sm bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 transition-all"
-                  />
-                </div>
+                <Input
+                  id="confirm-password"
+                  type="password"
+                  required
+                  value={password.confirm}
+                  onChange={(e) => setPassword({ ...password, confirm: e.target.value })}
+                  placeholder={PROFILE_TEXTS.PLACEHOLDER_CONFIRM_PASSWORD}
+                />
               </div>
             </div>
-          </form>
-        </section>
-      </div>
+          </div>
+
+          <div className="px-5 py-3 bg-gray-50/70 dark:bg-gray-950/40 border-t border-gray-100 dark:border-gray-800 flex justify-end">
+            <Button type="submit" variant="primary" size="sm" loading={changingPassword}>
+              {changingPassword ? PROFILE_TEXTS.BTN_UPDATING : PROFILE_TEXTS.BTN_UPDATE_PASSWORD}
+            </Button>
+          </div>
+        </form>
+      </section>
     </div>
   );
 };

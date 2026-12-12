@@ -27,49 +27,12 @@ import { Pagination } from "../../../components/ui/Pagination";
 import { SearchInput } from "../../../components/ui/SearchInput";
 import { Button } from "../../../components/ui/Button";
 import { hasPermission } from "../../../utils/permissions";
-
-interface ReportTimeTrackingViewProps {
-  timeframe: "all" | "30d" | "7d" | string;
-  startDate?: string;
-  endDate?: string;
-  currentUser: any;
-}
-
-interface UserWorklogSummary {
-  userId: string;
-  name: string;
-  email: string;
-  avatar?: string;
-  role?: string;
-  totalHours: number;
-  taskCount: number;
-  logCount: number;
-  lastLoggedAt?: string;
-}
-
-interface DetailedLogItem {
-  taskId: string;
-  taskKey: string;
-  taskTitle: string;
-  issueType: string;
-  status: string;
-  priority: string;
-  originalEstimate: number;
-  timeLogged: number;
-  workLogId: string;
-  hoursSpent: number;
-  description: string;
-  createdAt: string;
-}
-
-interface UserAccordionState {
-  loading: boolean;
-  page: number;
-  totalPages: number;
-  totalCount: number;
-  logs: DetailedLogItem[];
-  error?: string;
-}
+import {
+  ReportTimeTrackingViewProps,
+  UserWorklogSummary,
+  DetailedLogItem,
+  UserAccordionState,
+} from "../../../types";
 
 export const ReportTimeTrackingView: React.FC<ReportTimeTrackingViewProps> = ({
   timeframe = "all",

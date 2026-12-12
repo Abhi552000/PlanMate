@@ -4,6 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { BacklogTaskRowProps } from "../../../../types";
 import { EPIC_COLORS } from "../../../../constants/uiTexts";
 import { getPriorityStyle } from "../../../../utils";
+import { taskService } from "../../../../services/taskService";
+import { useBoard } from "../../../../context/BoardContext";
+import { toast } from "react-toastify";
 
 const getIssueTypeIcon = (type?: string) => {
   switch (type?.toLowerCase()) {
@@ -30,6 +33,30 @@ export const BacklogTaskRow: React.FC<BacklogTaskRowProps> = React.memo(({
     task.status === "Done" ||
     task.completed === "Yes" ||
     task.completed === true;
+
+  const { currentBoard } = useBoard();
+  const statusOptions =
+    currentBoard?.statuses && currentBoard.statuses.length > 0
+      ? currentBoard.statuses
+      : ["To Do", "In Progress", "In Review", "Done"];
+
+  const handleStatusChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+    e.stopPropagation();
+    const nextStatus = e.target.value;
+    try {
+      await taskService.updateTask(task._id!, {
+        status: nextStatus,
+        completed: nextStatus === "Done",
+      });
+      toast.success(`Status updated to "${nextStatus}"`);
+      if (onEdit) {
+        // lightweight refresh trigger handled by parent polling/board sync
+      }
+      window.dispatchEvent(new Event("task-updated"));
+    } catch {
+      toast.error("Failed to update status");
+    }
+  };
 
   return (
     <div
@@ -107,19 +134,21 @@ export const BacklogTaskRow: React.FC<BacklogTaskRowProps> = React.memo(({
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 text-xs shrink-0 flex-wrap sm:flex-nowrap justify-between sm:justify-end w-full sm:w-auto pt-2 sm:pt-0 border-t border-slate-100 sm:border-0 dark:border-slate-800/50">
-        {/* Status Badge */}
+        {/* Neutral Inline Status Select */}
         {task.status && (
-          <span
-            className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
-              isCompleted
-                ? "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/40"
-                : task.status === "In Progress"
-                ? "text-sky-700 bg-sky-50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800/40"
-                : "text-slate-700 bg-slate-100/80 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/60"
-            }`}
+          <select
+            value={task.status}
+            onClick={(e) => e.stopPropagation()}
+            onChange={handleStatusChange}
+            aria-label="Change task status"
+            className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer"
           >
-            {task.status}
-          </span>
+            {statusOptions.map((st: string) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
         )}
 
         {/* Story Points */}

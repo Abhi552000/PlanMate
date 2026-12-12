@@ -3,11 +3,12 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { taskService } from "../../../services/taskService";
 import { orgService } from "../../../services/orgService";
-import { ITask, IUser } from "../../../types";
+import { IPendingCommentImage, ITask, IUser } from "../../../types";
 import { IBoardFeatures, ICustomField } from "../../../types/organization";
 import { TOAST_MESSAGES, CONSOLE_ERRORS } from "../../../constants/messages";
 import { cleanMentionsForEditing, formatMentionsForSaving } from "../../../utils/mentions";
 import { getCachedStatuses, setCachedStatuses } from "../../../utils/statusUtils";
+import { isHtmlEmpty } from "../../../utils/htmlSanitizer";
 
 export const useTaskDetail = (id: string | undefined, subtaskIndex: number | null) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -47,6 +48,7 @@ export const useTaskDetail = (id: string | undefined, subtaskIndex: number | nul
   const [customFields, setCustomFields] = useState<ICustomField[]>([]);
 
   const [commentText, setCommentText] = useState("");
+  const [commentImages, setCommentImages] = useState<IPendingCommentImage[]>([]);
   const [addingComment, setAddingComment] = useState(false);
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
 
@@ -75,14 +77,17 @@ export const useTaskDetail = (id: string | undefined, subtaskIndex: number | nul
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!commentText.trim()) return;
+    if (isHtmlEmpty(commentText) && commentImages.length === 0) return;
     setAddingComment(true);
     try {
-      const formattedComment = formatMentionsForSaving(commentText.trim(), members);
-      const data = await taskService.addComment(id!, formattedComment);
+      const formattedComment = !isHtmlEmpty(commentText)
+        ? formatMentionsForSaving(commentText.trim(), members)
+        : "";
+      const data = await taskService.addComment(id!, formattedComment, commentImages);
       if (data?.success && data?.task) {
         setParentTaskData(data.task);
         setCommentText("");
+        setCommentImages([]);
         toast.success(TOAST_MESSAGES.COMMENT_ADD_SUCCESS);
       }
     } catch (err: any) {
@@ -387,6 +392,8 @@ export const useTaskDetail = (id: string | undefined, subtaskIndex: number | nul
     customFields,
     commentText,
     setCommentText,
+    commentImages,
+    setCommentImages,
     addingComment,
     deletingCommentId,
     workspaceTasks,

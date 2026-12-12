@@ -24,7 +24,7 @@ const allowedOrigins = [
 
 // MIDDLEWARE
 app.use(cors({ origin: allowedOrigins, credentials: true }));
-app.use(express.json());
+app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // Ensure DB connection middleware before processing any API route

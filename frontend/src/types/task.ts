@@ -27,9 +27,22 @@ export interface ISubtask {
   issueType?: string;
 }
 
+export interface ICommentImage {
+  _id?: string;
+  url: string;
+  publicId: string;
+  originalName?: string;
+}
+
+export interface IPendingCommentImage {
+  fileData: string;
+  fileName: string;
+}
+
 export interface ITaskComment {
   _id: string;
   text: string;
+  images?: ICommentImage[];
   user: IUser;
   createdAt: string | Date;
 }
@@ -196,6 +209,7 @@ export interface TaskDescriptionSectionProps {
   title: string;
   description: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  onSave?: () => void | Promise<void>;
   baseControlClasses: string;
   members: any[];
 }
@@ -230,6 +244,8 @@ export interface CommentsSectionProps {
   comments: any[];
   commentText: string;
   setCommentText: (val: string) => void;
+  commentImages?: IPendingCommentImage[];
+  setCommentImages?: React.Dispatch<React.SetStateAction<IPendingCommentImage[]>>;
   addingComment: boolean;
   deletingCommentId: string | null;
   currentUser: any;
@@ -257,4 +273,86 @@ export interface IVelocityRow {
   completedTasks: number;
   plannedPoints: number;
   completedPoints: number;
+}
+
+export interface ReportWorkloadViewProps {
+  timeframe: "all" | "30d" | "7d" | string;
+}
+
+export interface ReportVelocityViewProps {
+  timeframe: "all" | "30d" | "7d" | string;
+}
+
+export interface ReportTimeTrackingViewProps {
+  timeframe: "all" | "30d" | "7d" | string;
+  startDate?: string;
+  endDate?: string;
+  currentUser: any;
+}
+
+export interface UserWorklogSummary {
+  userId: string;
+  name: string;
+  email: string;
+  avatar?: string;
+  role?: string;
+  totalHours: number;
+  taskCount: number;
+  logCount: number;
+  lastLoggedAt?: string;
+}
+
+export interface DetailedLogItem {
+  taskId: string;
+  taskKey: string;
+  taskTitle: string;
+  issueType: string;
+  status: string;
+  priority: string;
+  originalEstimate: number;
+  timeLogged: number;
+  workLogId: string;
+  hoursSpent: number;
+  description: string;
+  createdAt: string;
+}
+
+export interface UserAccordionState {
+  loading: boolean;
+  page: number;
+  totalPages: number;
+  totalCount: number;
+  logs: DetailedLogItem[];
+  error?: string;
+}
+
+export interface WorkLogsSectionProps {
+  workLogs: IWorkLog[];
+  originalEstimate?: number;
+  timeLogged?: number;
+  onLogWork: (hoursSpent: number, description?: string, date?: string) => Promise<void>;
+  onDeleteWorkLog: (workLogId: string) => Promise<void>;
+  loggingWork: boolean;
+  deletingWorkLogId: string | null;
+  currentUser: any;
+  baseControlClasses: string;
+}
+
+export interface IAttachment {
+  _id?: string;
+  url: string;
+  publicId: string;
+  resourceType?: string;
+  originalName: string;
+  mimeType?: string;
+  size?: number;
+  uploadedBy?: { _id?: string; name?: string; email?: string } | string;
+  createdAt?: string;
+}
+
+export interface AttachmentsSectionProps {
+  taskId: string;
+  attachments: IAttachment[];
+  currentUser: any;
+  onUpdated: (attachments: IAttachment[]) => void;
 }

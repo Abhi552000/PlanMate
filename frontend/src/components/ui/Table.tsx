@@ -125,3 +125,112 @@ export const TableEmpty: React.FC<TableEmptyProps> = ({
   </tr>
 );
 TableEmpty.displayName = "TableEmpty";
+
+import { Pagination } from "./Pagination";
+
+export interface DataTableColumn<T> {
+  key: string;
+  header: React.ReactNode;
+  align?: "left" | "right" | "center";
+  className?: string;
+  headerClassName?: string;
+  render?: (row: T, index: number) => React.ReactNode;
+}
+
+export interface DataTableProps<T> {
+  data: T[];
+  columns: DataTableColumn<T>[];
+  rowKey?: (row: T, index: number) => string;
+  loading?: boolean;
+  emptyMessage?: string;
+  emptyIcon?: React.ReactNode;
+  onRowClick?: (row: T) => void;
+  header?: React.ReactNode;
+  pagination?: {
+    currentPage: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
+  };
+  className?: string;
+}
+
+export function DataTable<T>({
+  data,
+  columns,
+  rowKey,
+  loading = false,
+  emptyMessage = "No records found.",
+  emptyIcon,
+  onRowClick,
+  header,
+  pagination,
+  className = "",
+}: DataTableProps<T>) {
+  const getAlignClass = (align?: "left" | "right" | "center") => {
+    if (align === "right") return "text-right";
+    if (align === "center") return "text-center";
+    return "text-left";
+  };
+
+  return (
+    <TableCard className={className}>
+      {header}
+      <Table>
+        <TableHeader>
+          <tr>
+            {columns.map((col) => (
+              <TableHead
+                key={col.key}
+                className={`${getAlignClass(col.align)} ${col.headerClassName || ""}`}
+              >
+                {col.header}
+              </TableHead>
+            ))}
+          </tr>
+        </TableHeader>
+        <TableBody>
+          {loading ? (
+            Array.from({ length: 5 }).map((_, i) => (
+              <tr key={i} className="animate-pulse border-b border-gray-100 dark:border-gray-800">
+                <td colSpan={columns.length} className="px-6 py-3.5">
+                  <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-full" />
+                </td>
+              </tr>
+            ))
+          ) : data.length === 0 ? (
+            <TableEmpty colSpan={columns.length} icon={emptyIcon} message={emptyMessage} />
+          ) : (
+            data.map((row, idx) => {
+              const key = rowKey
+                ? rowKey(row, idx)
+                : String((row as any)._id ?? (row as any).id ?? idx);
+              return (
+                <TableRow
+                  key={key}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  className={onRowClick ? "cursor-pointer" : ""}
+                >
+                  {columns.map((col) => (
+                    <TableCell
+                      key={col.key}
+                      className={`${getAlignClass(col.align)} ${col.className || ""}`}
+                    >
+                      {col.render ? col.render(row, idx) : ((row as any)[col.key] ?? "-")}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              );
+            })
+          )}
+        </TableBody>
+      </Table>
+      {pagination && pagination.totalPages > 1 && (
+        <Pagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          onPageChange={pagination.onPageChange}
+        />
+      )}
+    </TableCard>
+  );
+}
