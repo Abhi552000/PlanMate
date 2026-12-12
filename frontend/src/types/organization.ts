@@ -224,3 +224,9 @@ export interface SystemAdminDashboardProps {
   onLogout: () => void;
   user: IUser | null;
 }
+
+export interface SubscriptionExpiredModalProps {
+  planName?: string;
+  onRenew: () => void;
+  onManageAccount: () => void;
+}

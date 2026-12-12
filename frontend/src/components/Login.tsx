@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Lock, LogIn, Mail, AlertCircle, X } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, AlertCircle, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -197,7 +197,6 @@ export const Login: React.FC<LoginProps> = ({ onSubmit, onSwitchMode }) => {
           type="submit"
           className="w-full"
           loading={loading}
-          icon={<LogIn className="w-4 h-4" />}
         >
           {AUTH_TEXTS.LOGIN_BTN}
         </Button>

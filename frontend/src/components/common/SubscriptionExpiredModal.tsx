@@ -1,13 +1,8 @@
 import React from "react";
 import { CreditCard, AlertCircle, ArrowRight, User } from "lucide-react";
 import { SUBSCRIPTION_EXPIRED_TEXTS } from "../../constants/uiTexts";
+import { SubscriptionExpiredModalProps } from "../../types";
 import { Button } from "../ui/Button";
-
-interface SubscriptionExpiredModalProps {
-  planName?: string;
-  onRenew: () => void;
-  onManageAccount: () => void;
-}
 
 export const SubscriptionExpiredModal: React.FC<SubscriptionExpiredModalProps> = ({
   planName = "Starter",

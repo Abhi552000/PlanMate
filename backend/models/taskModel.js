@@ -86,6 +86,21 @@ const taskSchema = new mongoose.Schema({
       ref: "task",
     },
   ],
+  attachments: [
+    {
+      url: { type: String, required: true },
+      publicId: { type: String, required: true },
+      resourceType: { type: String, default: "auto" },
+      originalName: { type: String, required: true },
+      mimeType: { type: String, default: "" },
+      size: { type: Number, default: 0 },
+      uploadedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "user",
+      },
+      createdAt: { type: Date, default: Date.now },
+    },
+  ],
   timeLogged: {
     type: Number,
     default: 0,
@@ -174,8 +189,24 @@ const taskSchema = new mongoose.Schema({
     {
       text: {
         type: String,
-        required: true,
+        default: "",
       },
+      images: [
+        {
+          url: {
+            type: String,
+            required: true,
+          },
+          publicId: {
+            type: String,
+            required: true,
+          },
+          originalName: {
+            type: String,
+            default: "image",
+          },
+        },
+      ],
       user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "user",

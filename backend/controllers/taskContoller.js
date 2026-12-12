@@ -9,6 +9,7 @@ import { MESSAGES } from "../constants/messages.js";
 import { generateCompanyKey } from "../utils/keyGenerator.js";
 import { hasPermission } from "../middleware/rbac.js";
 import AuditLog from "../models/auditLogModel.js";
+import { uploadToCloudinary, deleteFromCloudinary } from "../utils/cloudinary.js";
 
 // HELPER TO CONVERT STORED MENTIONS TO READABLE FORMAT
 export const cleanMentions = (text) => {
@@ -140,9 +141,14 @@ export const createTask = async (req, res) => {
       generatedKey = `PM-${Math.floor(1000 + Math.random() * 9000)}`;
     }
 
+    const { html: finalDescription } = await uploadInlineImagesInHtml(
+      description,
+      "planmate/descriptions"
+    );
+
     const task = new Task({
       title,
-      description,
+      description: finalDescription,
       priority,
       dueDate,
       completed: finalCompleted,
@@ -479,6 +485,14 @@ export const updateTask = async (req, res) => {
       });
     }
 
+    if (data.description !== undefined) {
+      const { html: finalDesc } = await uploadInlineImagesInHtml(
+        data.description,
+        "planmate/descriptions"
+      );
+      data.description = finalDesc;
+    }
+
     // Compare fields to generate history/changelog
     const historyEntries = [];
     const fieldsToTrack = [
@@ -656,11 +670,47 @@ export const deleteTask = async (req, res) => {
   }
 };
 
+// Helper: upload inline data:image/* URIs inside HTML to Cloudinary and replace them with secure URLs
+const uploadInlineImagesInHtml = async (html, folder = "planmate/comments") => {
+  if (!html || !html.includes("data:image/")) {
+    return { html, uploadedImages: [] };
+  }
+
+  const dataUriRegex = /data:image\/(?:png|jpe?g|gif|webp|bmp);base64,[A-Za-z0-9+/=]+/gi;
+  const matches = Array.from(new Set(html.match(dataUriRegex) || [])).slice(0, 10);
+  if (matches.length === 0) {
+    return { html, uploadedImages: [] };
+  }
+
+  let updatedHtml = html;
+  const uploadedImages = [];
+
+  for (let i = 0; i < matches.length; i++) {
+    const dataUri = matches[i];
+    const uploaded = await uploadToCloudinary({
+      fileData: dataUri,
+      fileName: `inline-image-${i + 1}`,
+      folder,
+    });
+    updatedHtml = updatedHtml.split(dataUri).join(uploaded.url);
+    uploadedImages.push({
+      url: uploaded.url,
+      publicId: uploaded.publicId,
+      originalName: uploaded.originalName,
+    });
+  }
+
+  return { html: updatedHtml, uploadedImages };
+};
+
 // ADD TASK COMMENT
 export const addTaskComment = async (req, res) => {
   try {
-    const { text } = req.body;
-    if (!text || !text.trim()) {
+    const { text = "", images = [] } = req.body;
+    const trimmedText = String(text || "").trim();
+    const pendingImages = Array.isArray(images) ? images.slice(0, 5) : [];
+
+    if (!trimmedText && pendingImages.length === 0) {
       return res
         .status(HttpStatus.BAD_REQUEST)
         .json({ success: false, message: MESSAGES.TASK.COMMENT_REQUIRED });
@@ -676,29 +726,53 @@ export const addTaskComment = async (req, res) => {
         .json({ success: false, message: MESSAGES.TASK.NOT_FOUND });
     }
 
+    const { html: finalHtml, uploadedImages: inlineImages } =
+      await uploadInlineImagesInHtml(trimmedText, "planmate/comments");
+
+    const uploadedImages = [...inlineImages];
+    for (const img of pendingImages) {
+      if (!img?.fileData || !String(img.fileData).startsWith("data:image/")) continue;
+      const uploaded = await uploadToCloudinary({
+        fileData: img.fileData,
+        fileName: img.fileName || "comment-image",
+        folder: "planmate/comments",
+      });
+      uploadedImages.push({
+        url: uploaded.url,
+        publicId: uploaded.publicId,
+        originalName: uploaded.originalName,
+      });
+    }
+
+    if (!finalHtml && uploadedImages.length === 0) {
+      return res
+        .status(HttpStatus.BAD_REQUEST)
+        .json({ success: false, message: MESSAGES.TASK.COMMENT_REQUIRED });
+    }
+
     task.comments.push({
-      text: text.trim(),
+      text: finalHtml,
+      images: uploadedImages,
       user: req.user.id,
       createdAt: new Date(),
     });
 
     await task.save();
     if (req.user.organization) {
-      const isAssign = req.body.assignee !== undefined;
       AuditLog.create({
         organization: req.user.organization,
         actor: req.user.id,
-        action: isAssign ? "ticket_assigned" : "ticket_updated",
+        action: "comment_added",
         targetType: "ticket",
         targetName: task.key || task.title,
-        details: isAssign
-          ? `Updated assignee on "${task.title}"`
-          : `Updated ticket "${task.title}"`,
+        details: `Added a comment on "${task.title}"`,
       }).catch(() => {});
     }
 
     // Trigger mention notifications for comment
-    await handleMentions(text, task, req.user, "comment");
+    if (trimmedText) {
+      await handleMentions(trimmedText, task, req.user, "comment");
+    }
 
     const populatedTask = await Task.findById(task._id)
       .populate("owner", "name email")
@@ -747,6 +821,14 @@ export const deleteTaskComment = async (req, res) => {
       return res
         .status(HttpStatus.FORBIDDEN)
         .json({ success: false, message: MESSAGES.COMMON.UNAUTHORIZED });
+    }
+
+    if (Array.isArray(comment.images) && comment.images.length > 0) {
+      await Promise.all(
+        comment.images.map((img) =>
+          deleteFromCloudinary(img.publicId, "image").catch(() => {})
+        )
+      );
     }
 
     comment.deleteOne();
@@ -1806,5 +1888,143 @@ export const getVelocityReport = async (req, res) => {
     });
   } catch (error) {
     res.status(HttpStatus.BAD_REQUEST).json({ success: false, message: error.message });
+  }
+};
+
+// UPLOAD ATTACHMENT TO CLOUDINARY & SAVE ON TASK
+export const addTaskAttachment = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { fileData, fileName, mimeType, size } = req.body;
+
+    if (!fileData || !fileName) {
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        success: false,
+        message: "File data and file name are required",
+      });
+    }
+
+    const baseQuery = req.user.organization
+      ? { organization: req.user.organization }
+      : { owner: req.user.id };
+    const task = await Task.findOne(buildTaskFilter(id, baseQuery));
+    if (!task) {
+      return res.status(HttpStatus.NOT_FOUND).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
+
+    const uploaded = await uploadToCloudinary({
+      fileData,
+      fileName,
+      folder: `planmate/${req.user.organization || req.user.id}/tasks`,
+    });
+
+    task.attachments.push({
+      url: uploaded.url,
+      publicId: uploaded.publicId,
+      resourceType: uploaded.resourceType,
+      originalName: fileName,
+      mimeType: mimeType || "",
+      size: size || uploaded.bytes || 0,
+      uploadedBy: req.user.id,
+      createdAt: new Date(),
+    });
+
+    await task.save();
+
+    if (req.user.organization) {
+      AuditLog.create({
+        organization: req.user.organization,
+        actor: req.user.id,
+        action: "ticket_updated",
+        targetType: "ticket",
+        targetName: task.key || task.title,
+        details: `Uploaded attachment "${fileName}" to "${task.title}"`,
+      }).catch(() => {});
+    }
+
+    const updated = await Task.findById(task._id).populate(
+      "attachments.uploadedBy",
+      "name email"
+    );
+
+    res.status(HttpStatus.CREATED).json({
+      success: true,
+      attachments: updated?.attachments || task.attachments,
+    });
+  } catch (error) {
+    res.status(HttpStatus.BAD_REQUEST).json({
+      success: false,
+      message: error.message || "Failed to upload attachment",
+    });
+  }
+};
+
+// DELETE ATTACHMENT FROM CLOUDINARY & TASK
+export const deleteTaskAttachment = async (req, res) => {
+  try {
+    const { id, attachmentId } = req.params;
+    const baseQuery = req.user.organization
+      ? { organization: req.user.organization }
+      : { owner: req.user.id };
+    const task = await Task.findOne(buildTaskFilter(id, baseQuery));
+    if (!task) {
+      return res.status(HttpStatus.NOT_FOUND).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
+
+    const idx = (task.attachments || []).findIndex(
+      (a) => a._id.toString() === attachmentId
+    );
+    if (idx === -1) {
+      return res.status(HttpStatus.NOT_FOUND).json({
+        success: false,
+        message: "Attachment not found",
+      });
+    }
+
+    const attachment = task.attachments[idx];
+    const isAdmin = req.user.role === "org_admin" || req.user.role === "system_admin";
+    const isOwner = attachment.uploadedBy?.toString() === req.user.id.toString();
+    if (!isAdmin && !isOwner) {
+      return res.status(HttpStatus.FORBIDDEN).json({
+        success: false,
+        message: "Not authorized to delete this attachment",
+      });
+    }
+
+    await deleteFromCloudinary(attachment.publicId, attachment.resourceType || "image");
+    task.attachments.splice(idx, 1);
+    await task.save();
+
+    if (req.user.organization) {
+      AuditLog.create({
+        organization: req.user.organization,
+        actor: req.user.id,
+        action: "ticket_updated",
+        targetType: "ticket",
+        targetName: task.key || task.title,
+        details: `Deleted attachment "${attachment.originalName}" from "${task.title}"`,
+      }).catch(() => {});
+    }
+
+    const updated = await Task.findById(task._id).populate(
+      "attachments.uploadedBy",
+      "name email"
+    );
+
+    res.json({
+      success: true,
+      attachments: updated?.attachments || task.attachments,
+    });
+  } catch (error) {
+    res.status(HttpStatus.BAD_REQUEST).json({
+      success: false,
+      message: error.message || "Failed to delete attachment",
+    });
   }
 };

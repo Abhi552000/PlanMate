@@ -18,6 +18,8 @@ import {
   exportWorklogs,
   getWorkloadReport,
   getVelocityReport,
+  addTaskAttachment,
+  deleteTaskAttachment,
   linkTask,
   unlinkTask,
 } from "../controllers/taskContoller.js";
@@ -48,6 +50,8 @@ taskRouter.route("/:id/comments").post(checkPermission("tickets", "edit"), addTa
 taskRouter.route("/:id/comments/:commentId").delete(checkPermission("tickets", "edit"), deleteTaskComment);
 taskRouter.route("/:id/worklogs").post(checkPermission("tickets", "edit"), logWork);
 taskRouter.route("/:id/worklogs/:workLogId").delete(checkPermission("tickets", "edit"), deleteWorkLog);
+taskRouter.route("/:id/attachments").post(checkPermission("tickets", "edit"), addTaskAttachment);
+taskRouter.route("/:id/attachments/:attachmentId").delete(checkPermission("tickets", "edit"), deleteTaskAttachment);
 taskRouter.route("/:id/links").post(checkPermission("tickets", "edit"), linkTask);
 taskRouter.route("/:id/links/:linkId").delete(checkPermission("tickets", "edit"), unlinkTask);
 

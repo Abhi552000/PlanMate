@@ -96,9 +96,7 @@ export const SubtaskListSection: React.FC<SubtaskListSectionProps> = ({
                     setParentTaskData((prev: any) => prev ? { ...prev, subtasks: updated } : null);
                   }}
                   className={`px-1.5 py-0.5 bg-white border border-sky-100 rounded text-[10px] font-bold cursor-pointer focus:outline-none ${
-                    currentStatus === "Done" ? "text-green-700 bg-green-50" :
-                    currentStatus === "In Progress" ? "text-amber-700 bg-amber-50" :
-                    "text-sky-700 bg-sky-50"
+                    "text-gray-700 bg-white dark:bg-gray-900 dark:text-gray-300 border-gray-200 dark:border-gray-700"
                   }`}
                 >
                   {statuses.map(s => (

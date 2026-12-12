@@ -1,6 +1,6 @@
 import React from "react";
 import { ConfirmDeleteStatusModalProps } from "../../types";
-import { WORKSPACE_SETTINGS_TEXTS } from "../../constants/uiTexts";
+import { WORKSPACE_SETTINGS_TEXTS, CONFIRM_DELETE_TEXTS } from "../../constants/uiTexts";
 import { Button } from "../../components/ui/Button";
 
 export const ConfirmDeleteStatusModal: React.FC<ConfirmDeleteStatusModalProps> = ({
@@ -45,7 +45,9 @@ export const ConfirmDeleteStatusModal: React.FC<ConfirmDeleteStatusModalProps> =
           </div>
         ) : (
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-normal">
-            Are you sure you want to delete status <span className="font-bold text-sky-600 dark:text-sky-400">"{statusToDelete}"</span>? Tasks currently in this status will fall back to their default workflow. This action cannot be undone.
+            {CONFIRM_DELETE_TEXTS.STATUS_PREFIX}{" "}
+            <span className="font-bold text-sky-600 dark:text-sky-400">"{statusToDelete}"</span>
+            {CONFIRM_DELETE_TEXTS.STATUS_SUFFIX}
           </p>
         )}
 

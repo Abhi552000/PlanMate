@@ -68,3 +68,15 @@ export interface IAuditLog {
   details?: string;
   createdAt: string;
 }
+
+export interface IResourceRow {
+  key: keyof IRolePermissions;
+  label: string;
+  description: string;
+  actions: {
+    create?: string;
+    view?: string;
+    edit?: string;
+    delete?: string;
+  };
+}

@@ -22,13 +22,8 @@ import { useAppDispatch } from "../../store";
 import { fetchTasks } from "../../store/slices/taskSlice";
 import { isOrgSubscriptionExpired } from "../../utils/subscriptionUtils";
 import {
-  Pagination,
-  TableCard,
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableEmpty,
+  DataTable,
+  DataTableColumn,
 } from "../../components/ui";
 
 const INVOICE_PAGE_SIZE = 5;
@@ -515,121 +510,112 @@ export const PlansBillingPage: React.FC = () => {
       </div>
 
       {/* BILLING HISTORY / INVOICES */}
-      <TableCard>
-        <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-950/30">
-          <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <History className="w-4 h-4 text-sky-500" />
-            {PLANS_BILLING_TEXTS.INVOICES_TITLE}
-          </h3>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-            {PLANS_BILLING_TEXTS.INVOICES_SUBTITLE}
-          </p>
-        </div>
-
-        <Table>
-          <TableHeader>
-            <tr>
-              <TableHead>{PLANS_BILLING_TEXTS.COL_INVOICE}</TableHead>
-              <TableHead className="hidden sm:table-cell">{PLANS_BILLING_TEXTS.COL_DATE}</TableHead>
-              <TableHead>{PLANS_BILLING_TEXTS.COL_PLAN}</TableHead>
-              <TableHead className="hidden md:table-cell">{PLANS_BILLING_TEXTS.COL_PLAN_TYPE}</TableHead>
-              <TableHead>{PLANS_BILLING_TEXTS.COL_AMOUNT}</TableHead>
-              <TableHead>{PLANS_BILLING_TEXTS.COL_STATUS}</TableHead>
-              <TableHead className="hidden lg:table-cell text-right">{PLANS_BILLING_TEXTS.COL_TRANSACTION}</TableHead>
-            </tr>
-          </TableHeader>
-          <TableBody>
-            {(loading || refreshing) && invoices.length === 0 ? (
-              Array.from({ length: 3 }).map((_, i) => (
-                <tr key={i} className="animate-pulse border-b border-gray-100 dark:border-gray-800">
-                  <td className="px-3 sm:px-6 py-4"><div className="h-4 w-24 bg-slate-200 dark:bg-slate-800 rounded" /></td>
-                  <td className="hidden sm:table-cell px-3 sm:px-6 py-4"><div className="h-3.5 w-20 bg-slate-100 dark:bg-slate-800/60 rounded" /></td>
-                  <td className="px-3 sm:px-6 py-4"><div className="h-4 w-16 bg-slate-200 dark:bg-slate-800 rounded" /></td>
-                  <td className="hidden md:table-cell px-3 sm:px-6 py-4"><div className="h-4 w-14 bg-slate-200 dark:bg-slate-800 rounded" /></td>
-                  <td className="px-3 sm:px-6 py-4"><div className="h-4 w-16 bg-slate-200 dark:bg-slate-800 rounded" /></td>
-                  <td className="px-3 sm:px-6 py-4"><div className="h-5 w-16 bg-slate-200 dark:bg-slate-800 rounded-full" /></td>
-                  <td className="hidden lg:table-cell px-3 sm:px-6 py-4 text-right"><div className="h-3.5 w-24 bg-slate-100 dark:bg-slate-800/60 rounded ml-auto" /></td>
-                </tr>
-              ))
-            ) : invoices.length === 0 ? (
-              <TableEmpty colSpan={7} message={PLANS_BILLING_TEXTS.EMPTY_INVOICES} />
-            ) : (
-                invoices
-                  .slice((invoicePage - 1) * INVOICE_PAGE_SIZE, invoicePage * INVOICE_PAGE_SIZE)
-                  .map((inv) => {
-                  const invId =
-                    inv.invoiceNumber ||
-                    (inv._id ? `INV-${inv._id.toString().slice(-6).toUpperCase()}` : "INV-PLANMATE");
-                  const invDate = inv.paidAt
-                    ? new Date(inv.paidAt).toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })
-                    : "-";
-                  const txnId = inv.transactionId || "-";
-
-                  return (
-                    <tr
-                      key={inv._id || txnId}
-                      className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors whitespace-nowrap"
-                    >
-                      <td className="px-3 sm:px-5 py-3 font-bold text-gray-900 dark:text-white">
-                        {invId}
-                      </td>
-                      <td className="hidden sm:table-cell px-3 sm:px-5 py-3 text-gray-600 dark:text-gray-400">
-                        {invDate}
-                      </td>
-                      <td className="px-3 sm:px-5 py-3">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-100 dark:border-sky-800">
-                          {inv.planName}
-                        </span>
-                      </td>
-                      <td className="hidden md:table-cell px-3 sm:px-5 py-3">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 capitalize border border-gray-200/80 dark:border-gray-700">
-                          {inv.billingCycle || "Monthly"}
-                        </span>
-                      </td>
-                      <td className="px-3 sm:px-5 py-3 font-bold text-gray-900 dark:text-white">
-                        ₹{(inv.amount || 0).toLocaleString()}
-                      </td>
-                      <td className="px-3 sm:px-5 py-3">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                          {inv.status || "Paid"}
-                        </span>
-                      </td>
-                      <td className="hidden lg:table-cell px-3 sm:px-5 py-3 text-right font-mono text-[10px] sm:text-[11px] text-gray-500">
-                        <button
-                          onClick={() => handleCopy(txnId)}
-                          className="inline-flex items-center gap-1 hover:text-sky-600 cursor-pointer ml-auto"
-                          title={PLANS_BILLING_TEXTS.TOOLTIP_COPY_TXN}
-                        >
-                          <span>{txnId.length > 14 ? `${txnId.substring(0, 14)}...` : txnId}</span>
-                          {copiedTxn === txnId ? (
-                            <Check className="w-3 h-3 text-emerald-500" />
-                          ) : (
-                            <Copy className="w-3 h-3 text-gray-400" />
-                          )}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-          </TableBody>
-        </Table>
-
-        {/* PAGINATION */}
-        <Pagination
-          currentPage={invoicePage}
-          totalPages={Math.max(1, Math.ceil(invoices.length / INVOICE_PAGE_SIZE))}
-          totalItems={invoices.length}
-          pageSize={INVOICE_PAGE_SIZE}
-          itemLabel="invoices"
-          onPageChange={setInvoicePage}
-        />
-      </TableCard>
+      <DataTable
+        data={invoices.slice((invoicePage - 1) * INVOICE_PAGE_SIZE, invoicePage * INVOICE_PAGE_SIZE)}
+        loading={(loading || refreshing) && invoices.length === 0}
+        emptyMessage={PLANS_BILLING_TEXTS.EMPTY_INVOICES}
+        rowKey={(inv) => inv._id || inv.transactionId || Math.random().toString()}
+        header={
+          <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-950/30">
+            <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <History className="w-4 h-4 text-sky-500" />
+              {PLANS_BILLING_TEXTS.INVOICES_TITLE}
+            </h3>
+            <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+              {PLANS_BILLING_TEXTS.INVOICES_SUBTITLE}
+            </p>
+          </div>
+        }
+        columns={[
+          {
+            key: "invoiceNumber",
+            header: PLANS_BILLING_TEXTS.COL_INVOICE,
+            className: "font-bold text-gray-900 dark:text-white",
+            render: (inv: any) =>
+              inv.invoiceNumber ||
+              (inv._id ? `INV-${inv._id.toString().slice(-6).toUpperCase()}` : "INV-PLANMATE"),
+          },
+          {
+            key: "paidAt",
+            header: PLANS_BILLING_TEXTS.COL_DATE,
+            headerClassName: "hidden sm:table-cell",
+            className: "hidden sm:table-cell text-gray-600 dark:text-gray-400",
+            render: (inv: any) =>
+              inv.paidAt
+                ? new Date(inv.paidAt).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })
+                : "-",
+          },
+          {
+            key: "planName",
+            header: PLANS_BILLING_TEXTS.COL_PLAN,
+            render: (inv: any) => (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-100 dark:border-sky-800">
+                {inv.planName}
+              </span>
+            ),
+          },
+          {
+            key: "billingCycle",
+            header: PLANS_BILLING_TEXTS.COL_PLAN_TYPE,
+            headerClassName: "hidden md:table-cell",
+            className: "hidden md:table-cell",
+            render: (inv: any) => (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 capitalize border border-gray-200/80 dark:border-gray-700">
+                {inv.billingCycle || "Monthly"}
+              </span>
+            ),
+          },
+          {
+            key: "amount",
+            header: PLANS_BILLING_TEXTS.COL_AMOUNT,
+            className: "font-bold text-gray-900 dark:text-white",
+            render: (inv: any) => `₹${(inv.amount || 0).toLocaleString()}`,
+          },
+          {
+            key: "status",
+            header: PLANS_BILLING_TEXTS.COL_STATUS,
+            render: (inv: any) => (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                {inv.status || "Paid"}
+              </span>
+            ),
+          },
+          {
+            key: "transactionId",
+            header: PLANS_BILLING_TEXTS.COL_TRANSACTION,
+            align: "right",
+            headerClassName: "hidden lg:table-cell",
+            className: "hidden lg:table-cell font-mono text-[10px] sm:text-[11px] text-gray-500",
+            render: (inv: any) => {
+              const txnId = inv.transactionId || "-";
+              return (
+                <button
+                  onClick={() => handleCopy(txnId)}
+                  className="inline-flex items-center gap-1 hover:text-sky-600 cursor-pointer ml-auto"
+                  title={PLANS_BILLING_TEXTS.TOOLTIP_COPY_TXN}
+                >
+                  <span>{txnId.length > 14 ? `${txnId.substring(0, 14)}...` : txnId}</span>
+                  {copiedTxn === txnId ? (
+                    <Check className="w-3 h-3 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-3 h-3 text-gray-400" />
+                  )}
+                </button>
+              );
+            },
+          },
+        ] as DataTableColumn<any>[]}
+        pagination={{
+          currentPage: invoicePage,
+          totalPages: Math.max(1, Math.ceil(invoices.length / INVOICE_PAGE_SIZE)),
+          onPageChange: setInvoicePage,
+        }}
+      />
 
       {/* Payment Modal */}
       <DummyPaymentModal

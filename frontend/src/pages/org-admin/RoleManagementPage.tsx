@@ -1,28 +1,15 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { roleService } from "../../services/roleService";
-import { IRole, IRolePermissions } from "../../types";
+import { IRole, IRolePermissions, IResourceRow } from "../../types";
+import { ROLE_MANAGEMENT_TEXTS, CONFIRM_DELETE_TEXTS } from "../../constants/uiTexts";
 import { toast } from "react-toastify";
 import {
   TableCard,
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
+  DataTable,
+  DataTableColumn,
 } from "../../components/ui";
 
-interface ResourceRow {
-  key: keyof IRolePermissions;
-  label: string;
-  description: string;
-  actions: {
-    create?: string;
-    view?: string;
-    edit?: string;
-    delete?: string;
-  };
-}
-
-const RESOURCES: ResourceRow[] = [
+const RESOURCES: IResourceRow[] = [
   {
     key: "tickets",
     label: "Tickets",
@@ -122,7 +109,7 @@ export const RoleManagementPage: React.FC = () => {
         }
       }
     } catch (err: any) {
-      toast.error(err.message || "Failed to load roles");
+      toast.error(err.message || ROLE_MANAGEMENT_TEXTS.ERR_LOAD_ROLES);
     } finally {
       setLoading(false);
     }
@@ -206,7 +193,7 @@ export const RoleManagementPage: React.FC = () => {
         setSelectedRole(res.role);
       }
     } catch (err: any) {
-      toast.error(err.message || "Failed to save role");
+      toast.error(err.message || ROLE_MANAGEMENT_TEXTS.ERR_SAVE_ROLE);
     } finally {
       setSaving(false);
     }
@@ -252,7 +239,7 @@ export const RoleManagementPage: React.FC = () => {
   };
 
   const handleDeleteRole = async (role: IRole) => {
-    if (!window.confirm(`Are you sure you want to delete role "${role.name}"?`)) return;
+    if (!window.confirm(CONFIRM_DELETE_TEXTS.ROLE(role.name))) return;
     try {
       const res = await roleService.deleteRole(role._id);
       if (res.success) {
@@ -411,7 +398,7 @@ export const RoleManagementPage: React.FC = () => {
                     onClick={() => handlePreset("member")}
                     className="hover:underline text-sky-600 dark:text-sky-400 cursor-pointer"
                   >
-                    Member
+                    {ROLE_MANAGEMENT_TEXTS.BTN_MEMBER_PRESET}
                   </button>
                   <span>|</span>
                   <button
@@ -430,75 +417,54 @@ export const RoleManagementPage: React.FC = () => {
                 disabled={saving || isAdmin}
                 className="px-4 py-2 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white rounded-lg transition-colors cursor-pointer disabled:opacity-50 shadow-2xs"
               >
-                {saving ? "Saving..." : "Save Permissions"}
+                {saving ? ROLE_MANAGEMENT_TEXTS.BTN_SAVING : ROLE_MANAGEMENT_TEXTS.BTN_SAVE_PERMISSIONS}
               </button>
             </div>
           </div>
 
-          {/* Simple Standard Table List */}
-          <Table>
-            <TableHeader>
-              <tr>
-                <TableHead className="py-3 px-5">Resource</TableHead>
-                <TableHead className="py-3 px-4 text-center w-28">Create</TableHead>
-                <TableHead className="py-3 px-4 text-center w-28">View</TableHead>
-                <TableHead className="py-3 px-4 text-center w-28">Edit</TableHead>
-                <TableHead className="py-3 px-4 text-center w-28">Delete</TableHead>
-              </tr>
-            </TableHeader>
-            <TableBody>
-              {RESOURCES.map((res) => {
-                const resPerms: any = (permissions as any)[res.key] || {};
-
-                const renderToggle = (actionName: string | undefined) => {
+          <DataTable
+            data={RESOURCES}
+            rowKey={(r) => r.key}
+            className="border-0 shadow-none rounded-none"
+            columns={[
+              {
+                key: "label",
+                header: "Resource",
+                className: "py-3.5 px-5 font-semibold text-gray-900 dark:text-white",
+              },
+              ...(["create", "view", "edit", "delete"] as const).map((col) => ({
+                key: col,
+                header: col.charAt(0).toUpperCase() + col.slice(1),
+                align: "center" as const,
+                headerClassName: "w-28",
+                render: (res: IResourceRow) => {
+                  const actionName = res.actions[col];
                   if (!actionName) {
                     return <span className="text-gray-300 dark:text-gray-700 select-none">—</span>;
                   }
+                  const resPerms: any = (permissions as any)[res.key] || {};
                   const isEnabled = isAdmin ? true : Boolean(resPerms[actionName]);
                   return (
                     <button
                       type="button"
                       disabled={isAdmin}
                       onClick={() => handleToggle(res.key, actionName)}
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:cursor-not-allowed ${isEnabled ? "bg-sky-500" : "bg-slate-200 dark:bg-slate-700"
-                        }`}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:cursor-not-allowed ${
+                        isEnabled ? "bg-sky-500" : "bg-slate-200 dark:bg-slate-700"
+                      }`}
                       aria-label={`${res.label} ${actionName}`}
                     >
                       <span
-                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${isEnabled ? "translate-x-4" : "translate-x-0"
-                          }`}
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                          isEnabled ? "translate-x-4" : "translate-x-0"
+                        }`}
                       />
                     </button>
                   );
-                };
-
-                return (
-                  <tr
-                    key={res.key}
-                    className="hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors"
-                  >
-                    <td className="py-3.5 px-5">
-                      <div className="font-semibold text-gray-900 dark:text-white">
-                        {res.label}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-center">
-                      {renderToggle(res.actions.create)}
-                    </td>
-                    <td className="py-3.5 px-4 text-center">
-                      {renderToggle(res.actions.view)}
-                    </td>
-                    <td className="py-3.5 px-4 text-center">
-                      {renderToggle(res.actions.edit)}
-                    </td>
-                    <td className="py-3.5 px-4 text-center">
-                      {renderToggle(res.actions.delete)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </TableBody>
-          </Table>
+                },
+              })),
+            ] as DataTableColumn<IResourceRow>[]}
+          />
         </TableCard>
       )}
     </div>

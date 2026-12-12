@@ -4,6 +4,7 @@ import { MentionInputProps } from "../types";
 export const MentionInput: React.FC<MentionInputProps> = ({
   value,
   onChange,
+  onPaste,
   name,
   placeholder = "",
   required = false,
@@ -127,6 +128,7 @@ export const MentionInput: React.FC<MentionInputProps> = ({
           value={value}
           onChange={handleTextChange}
           onKeyDown={handleKeyDown}
+          onPaste={onPaste}
           placeholder={placeholder}
           required={required}
           rows={rows}
@@ -140,6 +142,7 @@ export const MentionInput: React.FC<MentionInputProps> = ({
           value={value}
           onChange={handleTextChange}
           onKeyDown={handleKeyDown}
+          onPaste={onPaste}
           placeholder={placeholder}
           required={required}
           className={`w-full focus:outline-none ${className}`}

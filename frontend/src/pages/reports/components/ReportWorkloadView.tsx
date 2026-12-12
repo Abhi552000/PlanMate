@@ -1,25 +1,16 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Download, Printer } from "lucide-react";
 import { toast } from "react-toastify";
-import { IWorkloadRow } from "../../../types";
+import { IWorkloadRow, ReportWorkloadViewProps } from "../../../types";
 import { taskService } from "../../../services/taskService";
 import { WORKLOAD_REPORT_TEXTS } from "../../../constants/uiTexts";
 import { formatDateInput } from "../../../utils";
 import {
-  TableCard,
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableEmpty,
+  DataTable,
+  DataTableColumn,
   SearchInput,
-  Pagination,
   Button,
 } from "../../../components/ui";
-
-interface ReportWorkloadViewProps {
-  timeframe: "all" | "30d" | "7d" | string;
-}
 
 const ITEMS_PER_PAGE = 10;
 
@@ -103,105 +94,88 @@ export const ReportWorkloadView: React.FC<ReportWorkloadViewProps> = ({ timefram
     }
   };
 
-  return (
-    <TableCard>
-      <div className="px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h3 className="text-sm font-bold text-gray-800 dark:text-gray-100">
-          {WORKLOAD_REPORT_TEXTS.TITLE}
-        </h3>
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <SearchInput
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder={WORKLOAD_REPORT_TEXTS.SEARCH_PLACEHOLDER}
-            className="w-full sm:w-56"
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportExcel}
-            icon={<Download className="w-3.5 h-3.5" />}
-          >
-            {WORKLOAD_REPORT_TEXTS.BTN_EXCEL}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => window.print()}
-            icon={<Printer className="w-3.5 h-3.5" />}
-          >
-            {WORKLOAD_REPORT_TEXTS.BTN_PDF}
-          </Button>
-        </div>
+  const columns: DataTableColumn<IWorkloadRow>[] = [
+    {
+      key: "name",
+      header: WORKLOAD_REPORT_TEXTS.HEADERS[0],
+      className: "font-semibold text-gray-800 dark:text-gray-200",
+    },
+    { key: "assigned", header: WORKLOAD_REPORT_TEXTS.HEADERS[1], align: "right" },
+    { key: "completed", header: WORKLOAD_REPORT_TEXTS.HEADERS[2], align: "right" },
+    { key: "storyPoints", header: WORKLOAD_REPORT_TEXTS.HEADERS[3], align: "right" },
+    {
+      key: "estimatedHours",
+      header: WORKLOAD_REPORT_TEXTS.HEADERS[4],
+      align: "right",
+      render: (r) => `${r.estimatedHours.toFixed(1)}h`,
+    },
+    {
+      key: "loggedHours",
+      header: WORKLOAD_REPORT_TEXTS.HEADERS[5],
+      align: "right",
+      className: "font-semibold text-gray-800 dark:text-gray-200",
+      render: (r) => `${r.loggedHours.toFixed(1)}h`,
+    },
+    {
+      key: "completion",
+      header: WORKLOAD_REPORT_TEXTS.HEADERS[6],
+      headerClassName: "w-40",
+      render: (r) => {
+        const pct = r.assigned > 0 ? Math.round((r.completed / r.assigned) * 100) : 0;
+        return (
+          <div className="flex items-center gap-2">
+            <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+              <div className="h-full bg-sky-600 rounded-full" style={{ width: `${pct}%` }} />
+            </div>
+            <span className="text-[11px] text-gray-500 dark:text-gray-400 w-8 text-right">
+              {pct}%
+            </span>
+          </div>
+        );
+      },
+    },
+  ];
+
+  const headerBar = (
+    <div className="px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <h3 className="text-sm font-bold text-gray-800 dark:text-gray-100">
+        {WORKLOAD_REPORT_TEXTS.TITLE}
+      </h3>
+      <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder={WORKLOAD_REPORT_TEXTS.SEARCH_PLACEHOLDER}
+          className="w-full sm:w-56"
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleExportExcel}
+          icon={<Download className="w-3.5 h-3.5" />}
+        >
+          {WORKLOAD_REPORT_TEXTS.BTN_EXCEL}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => window.print()}
+          icon={<Printer className="w-3.5 h-3.5" />}
+        >
+          {WORKLOAD_REPORT_TEXTS.BTN_PDF}
+        </Button>
       </div>
+    </div>
+  );
 
-      <Table>
-        <TableHeader>
-          <tr>
-            {WORKLOAD_REPORT_TEXTS.HEADERS.map((h, i) => (
-              <TableHead key={h} className={i >= 1 && i <= 5 ? "text-right" : i === 6 ? "w-40" : ""}>
-                {h}
-              </TableHead>
-            ))}
-          </tr>
-        </TableHeader>
-        <TableBody>
-          {loading ? (
-            Array.from({ length: 5 }).map((_, i) => (
-              <tr key={i} className="animate-pulse border-b border-gray-100 dark:border-gray-800">
-                <td colSpan={7} className="px-6 py-3.5">
-                  <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-full" />
-                </td>
-              </tr>
-            ))
-          ) : rows.length === 0 ? (
-            <TableEmpty colSpan={7} message={WORKLOAD_REPORT_TEXTS.EMPTY_MESSAGE} />
-          ) : (
-            rows.map((row) => {
-              const pct = row.assigned > 0 ? Math.round((row.completed / row.assigned) * 100) : 0;
-              return (
-                <tr
-                  key={row.id}
-                  className="border-b border-gray-100 dark:border-gray-800 hover:bg-slate-50/60 dark:hover:bg-gray-800/40 text-xs"
-                >
-                  <td className="px-4 sm:px-6 py-3 font-semibold text-gray-800 dark:text-gray-200">
-                    {row.name}
-                  </td>
-                  <td className="px-4 sm:px-6 py-3 text-right text-gray-700 dark:text-gray-300">
-                    {row.assigned}
-                  </td>
-                  <td className="px-4 sm:px-6 py-3 text-right text-gray-700 dark:text-gray-300">
-                    {row.completed}
-                  </td>
-                  <td className="px-4 sm:px-6 py-3 text-right text-gray-700 dark:text-gray-300">
-                    {row.storyPoints}
-                  </td>
-                  <td className="px-4 sm:px-6 py-3 text-right text-gray-700 dark:text-gray-300">
-                    {row.estimatedHours.toFixed(1)}h
-                  </td>
-                  <td className="px-4 sm:px-6 py-3 text-right font-semibold text-gray-800 dark:text-gray-200">
-                    {row.loggedHours.toFixed(1)}h
-                  </td>
-                  <td className="px-4 sm:px-6 py-3">
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-sky-600 rounded-full" style={{ width: `${pct}%` }} />
-                      </div>
-                      <span className="text-[11px] text-gray-500 dark:text-gray-400 w-8 text-right">
-                        {pct}%
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })
-          )}
-        </TableBody>
-      </Table>
-
-      {totalPages > 1 && (
-        <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
-      )}
-    </TableCard>
+  return (
+    <DataTable
+      data={rows}
+      columns={columns}
+      loading={loading}
+      header={headerBar}
+      emptyMessage={WORKLOAD_REPORT_TEXTS.EMPTY_MESSAGE}
+      pagination={{ currentPage: page, totalPages, onPageChange: setPage }}
+    />
   );
 };

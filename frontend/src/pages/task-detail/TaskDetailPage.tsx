@@ -9,6 +9,7 @@ import { TaskDetailsHeader } from "./components/TaskDetailsHeader";
 import { TaskDescriptionSection } from "./components/TaskDescriptionSection";
 import { SubtaskListSection } from "./components/SubtaskListSection";
 import { IssueLinkingSection } from "./components/IssueLinkingSection";
+import { AttachmentsSection } from "./components/AttachmentsSection";
 import { ActivityTimelineSection } from "./components/ActivityTimelineSection";
 import { CommentsSection } from "./components/CommentsSection";
 import { WorkLogsSection } from "./components/WorkLogsSection";
@@ -48,6 +49,8 @@ const TaskDetailPage = () => {
     customFields,
     commentText,
     setCommentText,
+    commentImages,
+    setCommentImages,
     addingComment,
     deletingCommentId,
     workspaceTasks,
@@ -164,6 +167,7 @@ const TaskDetailPage = () => {
             title={taskData.title}
             description={taskData.description}
             onChange={handleChange}
+            onSave={handleSave}
             baseControlClasses={baseControlClasses}
             members={members}
           />
@@ -199,6 +203,19 @@ const TaskDetailPage = () => {
               baseControlClasses={baseControlClasses}
               onNavigateToTask={(taskId) => navigate(`/task/${taskId}`)}
             />
+          )}
+
+          {!isEditingSubtask && parentTaskData._id && (
+            <div className="border-t border-sky-100/50 dark:border-gray-800 pt-5 mt-5">
+              <AttachmentsSection
+                taskId={parentTaskData._id}
+                attachments={(parentTaskData as any).attachments || []}
+                currentUser={currentUser}
+                onUpdated={(attachments) =>
+                  setParentTaskData((prev: any) => ({ ...prev, attachments }))
+                }
+              />
+            </div>
           )}
 
           {!isEditingSubtask && (
@@ -280,6 +297,8 @@ const TaskDetailPage = () => {
                   comments={parentTaskData.comments || []}
                   commentText={commentText}
                   setCommentText={setCommentText}
+                  commentImages={commentImages}
+                  setCommentImages={setCommentImages}
                   addingComment={addingComment}
                   deletingCommentId={deletingCommentId}
                   currentUser={currentUser}

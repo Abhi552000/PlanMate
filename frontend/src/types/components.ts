@@ -259,6 +259,7 @@ export interface UserMenuDropdownProps {
 export interface MentionInputProps {
   value: string;
   onChange: (e: any) => void;
+  onPaste?: (e: React.ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   name: string;
   placeholder?: string;
   required?: boolean;
@@ -271,6 +272,24 @@ export interface MentionInputProps {
 export interface MentionTextProps {
   text: string;
   className?: string;
+}
+
+export interface RichTextEditorProps {
+  value: string;
+  name: string;
+  onChange: (e: { target: { name: string; value: string } }) => void;
+  onPaste?: (e: React.ClipboardEvent<HTMLDivElement>) => void;
+  onAttachImage?: () => void;
+  placeholder?: string;
+  members?: any[];
+  minHeight?: string;
+  className?: string;
+}
+
+export interface RichTextContentProps {
+  html: string;
+  className?: string;
+  onImageClick?: (url: string, alt: string) => void;
 }
 
 export interface PlanMateLogoProps {
