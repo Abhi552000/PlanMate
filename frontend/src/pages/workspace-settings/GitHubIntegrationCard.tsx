@@ -5,12 +5,7 @@ import { githubService } from "../../services/githubService";
 import { IGitHubSettings } from "../../types/organization";
 import { GITHUB_SETTINGS_TEXTS } from "../../constants/uiTexts";
 import { Button } from "../../components/ui";
-
-const getApiOrigin = () =>
-  (((import.meta as any).env?.VITE_ENDPOINT_HTTPS as string) || "http://localhost:4000").replace(
-    /\/+$/,
-    ""
-  );
+import { API_BASE_URL } from "../../config";
 
 export const GitHubIntegrationCard: React.FC = () => {
   const [settings, setSettings] = useState<IGitHubSettings | null>(null);
@@ -89,43 +84,75 @@ export const GitHubIntegrationCard: React.FC = () => {
 
   if (loading || !settings) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 rounded-xl p-6 shadow-xs animate-pulse">
-        <div className="h-5 w-44 rounded bg-slate-200 dark:bg-slate-800" />
-        <div className="h-3.5 w-80 rounded bg-slate-100 dark:bg-slate-800/60 mt-2" />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden animate-pulse select-none">
+        <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="h-4 w-40 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-3 w-72 max-w-full rounded bg-slate-100 dark:bg-slate-800/60" />
+          </div>
+          <div className="h-5 w-32 rounded-full bg-slate-200 dark:bg-slate-800 shrink-0" />
+        </div>
+        <div className="p-6 space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="space-y-1.5">
+                <div className="h-3 w-32 rounded bg-slate-200 dark:bg-slate-800" />
+                <div className="h-9 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div className="h-3 w-64 rounded bg-slate-100 dark:bg-slate-800/60" />
+            <div className="h-8 w-36 rounded-lg bg-slate-200 dark:bg-slate-800" />
+          </div>
+        </div>
       </div>
     );
   }
 
-  const webhookUrl = `${getApiOrigin()}${settings.webhookPath}`;
+  const webhookUrl = `${API_BASE_URL}${settings.webhookPath}`;
 
   return (
     <form
       onSubmit={handleSave}
-      className="bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 rounded-xl p-6 shadow-xs space-y-5"
+      className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-slate-800 pb-4">
-        <div className="space-y-1">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <GitBranch className="w-4 h-4 text-gray-500" />
+      <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+            <GitBranch className="w-4 h-4 text-slate-400" />
             {GITHUB_SETTINGS_TEXTS.TITLE}
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {GITHUB_SETTINGS_TEXTS.SUBTITLE}
           </p>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={settings.enabled}
-            onChange={(e) =>
-              setSettings((prev) => (prev ? { ...prev, enabled: e.target.checked } : prev))
+        <label className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none shrink-0">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.enabled}
+            onClick={() =>
+              setSettings((prev) => (prev ? { ...prev, enabled: !prev.enabled } : prev))
             }
-            className="w-4 h-4 accent-sky-500 rounded cursor-pointer"
-          />
-          {GITHUB_SETTINGS_TEXTS.LABEL_ENABLE}
+            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/30 ${
+              settings.enabled
+                ? "bg-sky-500 border-sky-500"
+                : "bg-slate-200 dark:bg-slate-700 border-slate-300 dark:border-slate-600"
+            }`}
+          >
+            <span
+              className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform ${
+                settings.enabled ? "translate-x-4" : "translate-x-0.5"
+              }`}
+            />
+          </button>
+          <span>{GITHUB_SETTINGS_TEXTS.LABEL_ENABLE}</span>
         </label>
       </div>
+
+      <div className="p-6 space-y-5">
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* GitHub Org / Account */}
@@ -232,18 +259,36 @@ export const GitHubIntegrationCard: React.FC = () => {
       </div>
 
       {/* Auto-transition toggle */}
-      <label className="flex items-start gap-2.5 cursor-pointer select-none">
-        <input
-          type="checkbox"
-          checked={settings.autoTransition}
-          onChange={(e) =>
+      <div className="flex items-start gap-2.5">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={settings.autoTransition}
+          onClick={() =>
             setSettings((prev) =>
-              prev ? { ...prev, autoTransition: e.target.checked } : prev
+              prev ? { ...prev, autoTransition: !prev.autoTransition } : prev
             )
           }
-          className="w-4 h-4 mt-0.5 accent-sky-500 rounded cursor-pointer"
-        />
-        <div>
+          className={`relative inline-flex h-5 w-9 shrink-0 mt-0.5 items-center rounded-full border transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/30 ${
+            settings.autoTransition
+              ? "bg-sky-500 border-sky-500"
+              : "bg-slate-200 dark:bg-slate-700 border-slate-300 dark:border-slate-600"
+          }`}
+        >
+          <span
+            className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform ${
+              settings.autoTransition ? "translate-x-4" : "translate-x-0.5"
+            }`}
+          />
+        </button>
+        <div
+          onClick={() =>
+            setSettings((prev) =>
+              prev ? { ...prev, autoTransition: !prev.autoTransition } : prev
+            )
+          }
+          className="cursor-pointer select-none"
+        >
           <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
             {GITHUB_SETTINGS_TEXTS.LABEL_AUTO_TRANSITION}
           </span>
@@ -251,7 +296,7 @@ export const GitHubIntegrationCard: React.FC = () => {
             {GITHUB_SETTINGS_TEXTS.DESC_AUTO_TRANSITION}
           </span>
         </div>
-      </label>
+      </div>
 
       {/* Footer */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-gray-100 dark:border-slate-800">
@@ -269,6 +314,7 @@ export const GitHubIntegrationCard: React.FC = () => {
         <Button type="submit" size="sm" loading={saving}>
           {saving ? GITHUB_SETTINGS_TEXTS.BTN_SAVING : GITHUB_SETTINGS_TEXTS.BTN_SAVE}
         </Button>
+      </div>
       </div>
     </form>
   );

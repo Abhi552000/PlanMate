@@ -98,7 +98,7 @@ export async function registerUser(req, res) {
       },
     });
   } catch (err) {
-    console.log(err);
+    console.error(err);
     res
       .status(HttpStatus.INTERNAL_SERVER_ERROR)
       .json({ success: false, message: MESSAGES.COMMON.SERVER_ERROR });
@@ -240,7 +240,7 @@ export async function getCurrentUser(req, res) {
     userObj.isSubscriptionExpired = isExpired;
     res.json({ success: true, user: userObj });
   } catch (err) {
-    console.log(err);
+    console.error(err);
     res
       .status(HttpStatus.INTERNAL_SERVER_ERROR)
       .json({ success: false, message: MESSAGES.COMMON.SERVER_ERROR });
@@ -264,7 +264,7 @@ export async function updateProfile(req, res) {
     );
     res.json({ success: true, user });
   } catch (err) {
-    console.log(err);
+    console.error(err);
     res
       .status(HttpStatus.INTERNAL_SERVER_ERROR)
       .json({ success: false, message: MESSAGES.COMMON.SERVER_ERROR });
@@ -297,7 +297,7 @@ export async function updatePassword(req, res) {
     await user.save();
     res.json({ success: true, message: MESSAGES.AUTH.PASSWORD_CHANGED });
   } catch (err) {
-    console.log(err);
+    console.error(err);
     res
       .status(HttpStatus.INTERNAL_SERVER_ERROR)
       .json({ success: false, message: MESSAGES.COMMON.SERVER_ERROR });

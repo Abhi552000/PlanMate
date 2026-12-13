@@ -102,13 +102,18 @@ export const BoardManagementPanel: React.FC<BoardManagementPanelProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden space-y-0">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
       {/* Panel Header with Title, Search Input, and Add Board */}
-      <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
             {WORKSPACE_SETTINGS_TEXTS.BOARDS_PANEL_TITLE}
           </h2>
+          {dynamicDescription && (
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              {dynamicDescription}
+            </p>
+          )}
         </div>
 
         {/* Search Input & Add Board Button */}
@@ -122,7 +127,7 @@ export const BoardManagementPanel: React.FC<BoardManagementPanelProps> = ({
 
           <Button
             type="button"
-            size="md"
+            size="sm"
             icon={<Plus className="w-3.5 h-3.5" />}
             onClick={() => setCreateModalOpen(true)}
           >
@@ -141,8 +146,8 @@ export const BoardManagementPanel: React.FC<BoardManagementPanelProps> = ({
               key={b._id}
               className={`transition-colors ${
                 isExpanded
-                  ? "bg-sky-50/20 dark:bg-sky-950/10"
-                  : "hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
+                  ? "bg-slate-50/70 dark:bg-slate-800/30"
+                  : "hover:bg-slate-50/60 dark:hover:bg-slate-800/20"
               }`}
             >
               {/* Accordion Row Header */}

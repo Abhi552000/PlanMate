@@ -181,7 +181,7 @@ export const updateOrganizationInfo = async (req, res) => {
       req.user.organization,
       { name, description },
       { new: true, runValidators: true }
-    );
+    ).select("-githubIntegration.webhookSecret");
 
     if (!updated) {
       return res
@@ -367,6 +367,7 @@ export const getAllOrganizations = async (req, res) => {
     const inactiveOrganizations = Math.max(0, totalOrganizations - activeOrganizations);
 
     let query = Organization.find(filter)
+      .select("-githubIntegration.webhookSecret")
       .populate("admin", "name email")
       .sort({ createdAt: -1 });
 

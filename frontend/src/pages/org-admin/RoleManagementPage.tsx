@@ -259,13 +259,30 @@ export const RoleManagementPage: React.FC = () => {
   if (loading) {
     return (
       <div className="w-full space-y-6 font-sans animate-pulse select-none">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-100/50 dark:border-gray-800 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200/80 dark:border-gray-800 pb-4">
           <div className="space-y-1.5">
-            <div className="h-6 w-48 rounded-lg bg-gray-200 dark:bg-gray-800" />
-            <div className="h-3.5 w-72 rounded bg-gray-100 dark:bg-gray-800/60" />
+            <div className="h-7 w-48 rounded-lg bg-slate-200 dark:bg-slate-800" />
+            <div className="h-3.5 w-72 rounded bg-slate-100 dark:bg-slate-800/60" />
           </div>
+          <div className="h-9 w-24 rounded-lg bg-slate-200 dark:bg-slate-800" />
         </div>
-        <div className="h-64 w-full bg-white dark:bg-gray-900 border border-sky-100/60 dark:border-gray-800 rounded-xl" />
+        <div className="flex flex-wrap gap-2">
+          {[1, 2, 3].map((pill) => (
+            <div key={pill} className="h-9 w-28 rounded-lg bg-slate-100 dark:bg-slate-800/70" />
+          ))}
+        </div>
+        <div className="bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-gray-800">
+          {[1, 2, 3, 4, 5, 6].map((row) => (
+            <div key={row} className="px-5 py-3.5 flex items-center justify-between gap-4">
+              <div className="h-4 w-36 rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="flex items-center gap-4">
+                {[1, 2, 3, 4].map((cell) => (
+                  <div key={cell} className="h-4 w-4 rounded bg-slate-100 dark:bg-slate-800/60" />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
