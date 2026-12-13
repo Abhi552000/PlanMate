@@ -12,6 +12,7 @@ import { toast } from "react-toastify";
 import { WorkspaceBrandingForm } from "./workspace-settings/WorkspaceBrandingForm";
 import { ConfirmDeleteStatusModal } from "./workspace-settings/ConfirmDeleteStatusModal";
 import { BoardManagementPanel } from "./workspace-settings/BoardManagementPanel";
+import { GitHubIntegrationCard } from "./workspace-settings/GitHubIntegrationCard";
 import { IBoardFeatures, ICustomField } from "../types/organization";
 
 const WorkspaceSettings = () => {
@@ -410,6 +411,9 @@ const WorkspaceSettings = () => {
         onCustomFieldsUpdated={handleCustomFieldsUpdated}
         dynamicDescriptions={dynamicDescriptions}
       />
+
+      {/* 3. GitHub Integration (Per-Organization Multi-Tenant Webhook) */}
+      <GitHubIntegrationCard />
 
       {/* Delete Status Confirmation Modal */}
       <ConfirmDeleteStatusModal

@@ -86,4 +86,7 @@ export const API_ROUTES = {
     BULK_ASSIGN: "/api/roles/bulk-assign",
     AUDIT_LOGS: "/api/roles/audit-logs",
   },
+  INTEGRATIONS: {
+    GITHUB_SETTINGS: "/api/integrations/github/settings",
+  },
 };

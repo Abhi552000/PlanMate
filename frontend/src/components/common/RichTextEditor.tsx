@@ -20,14 +20,23 @@ import { isHtmlEmpty, sanitizeHtml } from "../../utils/htmlSanitizer";
 
 const MAX_INLINE_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
 
-const formatMentionsInHtml = (html: string): string =>
-  html.replace(
-    /(^|[\s>])(@[A-Za-z0-9_.\s-]{1,30}?)(?=[\s<,.!?;:]|$)/g,
+const formatMentionsInHtml = (html: string): string => {
+  // 1. Convert stored mention tokens @[Name](user:id) into styled @Name badges
+  const withStoredMentions = html.replace(
+    /@\[([^\]]+)\]\(user:([^)]+)\)/g,
+    (_match, name) =>
+      `<span class="inline-flex items-center bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400 font-semibold px-1.5 py-0.5 rounded-md border border-sky-100 dark:border-sky-900/60 mx-0.5 text-[11px] align-baseline">@${name}</span>`
+  );
+
+  // 2. Highlight plain @mentions not already inside a tag/attribute
+  return withStoredMentions.replace(
+    /(^|[\s>])(@[A-Za-z0-9_.]{1,30})(?=[\s<,.!?;:]|$)/g,
     (match, prefix, mention) => {
       if (prefix === undefined || !mention) return match;
       return `${prefix}<span class="text-sky-600 dark:text-sky-400 font-semibold">${mention}</span>`;
     }
   );
+};
 
 export const RichTextContent: React.FC<RichTextContentProps> = ({
   html,
@@ -52,9 +61,8 @@ export const RichTextContent: React.FC<RichTextContentProps> = ({
   return (
     <div
       onClick={handleClick}
-      className={`text-xs leading-relaxed text-gray-700 dark:text-gray-300 break-words [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:mt-2 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_blockquote]:border-l-2 [&_blockquote]:border-gray-300 [&_blockquote]:dark:border-gray-600 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-gray-600 [&_blockquote]:dark:text-gray-400 [&_blockquote]:my-1.5 [&_pre]:bg-gray-100 [&_pre]:dark:bg-gray-800 [&_pre]:rounded-md [&_pre]:p-2.5 [&_pre]:font-mono [&_pre]:text-[11px] [&_pre]:overflow-x-auto [&_pre]:my-1.5 [&_code]:bg-gray-100 [&_code]:dark:bg-gray-800 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:font-mono [&_code]:text-[11px] [&_a]:text-sky-600 [&_a]:dark:text-sky-400 [&_a]:underline hover:[&_a]:opacity-80 [&_img]:max-w-full [&_img]:max-h-72 [&_img]:rounded-lg [&_img]:border [&_img]:border-gray-200 [&_img]:dark:border-gray-800 [&_img]:my-2 [&_img]:block [&_img]:cursor-pointer ${
-        isLegacyPlainText ? "whitespace-pre-wrap" : ""
-      } ${className}`}
+      className={`text-xs leading-relaxed text-gray-700 dark:text-gray-300 break-words [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:mt-2 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_blockquote]:border-l-2 [&_blockquote]:border-gray-300 [&_blockquote]:dark:border-gray-600 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-gray-600 [&_blockquote]:dark:text-gray-400 [&_blockquote]:my-1.5 [&_pre]:bg-gray-100 [&_pre]:dark:bg-gray-800 [&_pre]:rounded-md [&_pre]:p-2.5 [&_pre]:font-mono [&_pre]:text-[11px] [&_pre]:overflow-x-auto [&_pre]:my-1.5 [&_code]:bg-gray-100 [&_code]:dark:bg-gray-800 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:font-mono [&_code]:text-[11px] [&_a]:text-sky-600 [&_a]:dark:text-sky-400 [&_a]:underline hover:[&_a]:opacity-80 [&_img]:max-w-full [&_img]:max-h-72 [&_img]:rounded-lg [&_img]:border [&_img]:border-gray-200 [&_img]:dark:border-gray-800 [&_img]:my-2 [&_img]:block [&_img]:cursor-pointer ${isLegacyPlainText ? "whitespace-pre-wrap" : ""
+        } ${className}`}
       dangerouslySetInnerHTML={{ __html: withMentions }}
     />
   );
@@ -490,11 +498,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 e.preventDefault();
                 insertMention(member);
               }}
-              className={`w-full px-3 py-1.5 text-left text-xs flex items-center gap-2 transition-colors cursor-pointer ${
-                index === activeIndex
-                  ? "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-semibold"
-                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60"
-              }`}
+              className={`w-full px-3 py-1.5 text-left text-xs flex items-center gap-2 transition-colors cursor-pointer ${index === activeIndex
+                ? "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-semibold"
+                : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60"
+                }`}
             >
               <div className="w-5 h-5 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 flex items-center justify-center font-bold text-[9px] uppercase shrink-0">
                 {(member.name || "U")[0]?.toUpperCase() || "U"}

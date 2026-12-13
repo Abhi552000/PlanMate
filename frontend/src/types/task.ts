@@ -101,6 +101,7 @@ export interface ITask {
   sprint?: any;
   epic?: any;
   customFieldValues?: Record<string, any>;
+  development?: ITaskDevelopment;
 }
 
 export interface INotification {
@@ -355,4 +356,48 @@ export interface AttachmentsSectionProps {
   attachments: IAttachment[];
   currentUser: any;
   onUpdated: (attachments: IAttachment[]) => void;
+}
+
+export interface IDevBranch {
+  _id?: string;
+  name: string;
+  repo?: string;
+  url?: string;
+  createdAt?: string | Date;
+}
+
+export interface IDevCommit {
+  _id?: string;
+  sha: string;
+  message?: string;
+  author?: string;
+  repo?: string;
+  url?: string;
+  timestamp?: string | Date;
+}
+
+export interface IDevPullRequest {
+  _id?: string;
+  number: number;
+  title?: string;
+  state?: string;
+  merged?: boolean;
+  author?: string;
+  branch?: string;
+  repo?: string;
+  url?: string;
+  updatedAt?: string | Date;
+}
+
+export interface ITaskDevelopment {
+  branches?: IDevBranch[];
+  commits?: IDevCommit[];
+  pullRequests?: IDevPullRequest[];
+}
+
+export interface DevelopmentPanelProps {
+  issueKey?: string;
+  issueType?: string;
+  title?: string;
+  development?: ITaskDevelopment;
 }
