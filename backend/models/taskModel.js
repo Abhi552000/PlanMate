@@ -249,6 +249,39 @@ const taskSchema = new mongoose.Schema({
     of: mongoose.Schema.Types.Mixed,
     default: {},
   },
+  development: {
+    branches: [
+      {
+        name: { type: String, required: true },
+        repo: { type: String, default: "" },
+        url: { type: String, default: "" },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
+    commits: [
+      {
+        sha: { type: String, required: true },
+        message: { type: String, default: "" },
+        author: { type: String, default: "" },
+        repo: { type: String, default: "" },
+        url: { type: String, default: "" },
+        timestamp: { type: Date, default: Date.now },
+      },
+    ],
+    pullRequests: [
+      {
+        number: { type: Number, required: true },
+        title: { type: String, default: "" },
+        state: { type: String, default: "open" },
+        merged: { type: Boolean, default: false },
+        author: { type: String, default: "" },
+        branch: { type: String, default: "" },
+        repo: { type: String, default: "" },
+        url: { type: String, default: "" },
+        updatedAt: { type: Date, default: Date.now },
+      },
+    ],
+  },
 });
 
 taskSchema.index({ organization: 1 });

@@ -126,7 +126,9 @@ export const getOrganizationInfo = async (req, res) => {
         .status(HttpStatus.NOT_FOUND)
         .json({ success: false, message: MESSAGES.ORG.NOT_FOUND });
     }
-    const org = await Organization.findById(req.user.organization).populate("admin", "name email");
+    const org = await Organization.findById(req.user.organization)
+      .select("-githubIntegration.webhookSecret")
+      .populate("admin", "name email");
     if (!org) {
       return res
         .status(HttpStatus.NOT_FOUND)

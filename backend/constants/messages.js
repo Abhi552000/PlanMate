@@ -90,6 +90,17 @@ export const MESSAGES = {
     NOT_FOUND: "Notification not found",
     UNAUTHORIZED: "Not authorized to access this notification",
   },
+  GITHUB: {
+    SETTINGS_UPDATED: "GitHub integration settings updated",
+    SECRET_REGENERATED: "Webhook secret regenerated",
+    ORG_NOT_FOUND: "Organization not found",
+    ADMIN_ONLY: "Only organization admins can manage GitHub integration",
+    INVALID_SIGNATURE: "Invalid webhook signature",
+    INTEGRATION_DISABLED: "GitHub integration is disabled for this organization",
+    REPO_NOT_ALLOWED: "Repository is not in the connected repositories list",
+    PING_OK: "GitHub webhook connected successfully",
+    WEBHOOK_PROCESSED: "Webhook processed",
+  },
   COMMON: {
     SERVER_ERROR: "Server error",
     UNAUTHORIZED: "Unauthorized access",

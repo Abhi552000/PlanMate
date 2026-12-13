@@ -132,6 +132,15 @@ const organizationSchema = new mongoose.Schema({
       default: null,
     },
   },
+  githubIntegration: {
+    enabled: { type: Boolean, default: false },
+    githubAccount: { type: String, default: "" },
+    webhookSecret: { type: String, default: "" },
+    repos: { type: [String], default: [] },
+    autoTransition: { type: Boolean, default: true },
+    lastWebhookAt: { type: Date, default: null },
+    lastEvent: { type: String, default: "" },
+  },
 });
 
 organizationSchema.index({ admin: 1 });

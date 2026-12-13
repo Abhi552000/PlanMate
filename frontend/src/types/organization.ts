@@ -230,3 +230,14 @@ export interface SubscriptionExpiredModalProps {
   onRenew: () => void;
   onManageAccount: () => void;
 }
+
+export interface IGitHubSettings {
+  enabled: boolean;
+  githubAccount: string;
+  repos: string[];
+  autoTransition: boolean;
+  webhookSecret: string;
+  webhookPath: string;
+  lastWebhookAt: string | null;
+  lastEvent: string;
+}

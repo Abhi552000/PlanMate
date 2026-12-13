@@ -14,6 +14,7 @@ import { ActivityTimelineSection } from "./components/ActivityTimelineSection";
 import { CommentsSection } from "./components/CommentsSection";
 import { WorkLogsSection } from "./components/WorkLogsSection";
 import { TaskMetaSidebar } from "./components/TaskMetaSidebar";
+import { DevelopmentPanel } from "./components/DevelopmentPanel";
 import { useTaskDetail } from "./hooks/useTaskDetail";
 
 const baseControlClasses =
@@ -325,34 +326,45 @@ const TaskDetailPage = () => {
           )}
         </div>
 
-        <TaskMetaSidebar
-          taskData={taskData}
-          setTaskData={setTaskData}
-          statuses={statuses}
-          members={members}
-          isEditingSubtask={isEditingSubtask}
-          today={today}
-          baseControlClasses={baseControlClasses}
-          handleChange={handleChange}
-          linkType={linkType}
-          setLinkType={setLinkType}
-          targetTaskId={targetTaskId}
-          setTargetTaskId={setTargetTaskId}
-          workspaceTasks={workspaceTasks}
-          linking={linking}
-          links={parentTaskData.links || []}
-          onAddLink={handleAddLink}
-          onRemoveLink={handleRemoveLink}
-          createdAt={parentTaskData.createdAt}
-          timeLogged={parentTaskData.timeLogged || 0}
-          onLogTimeClick={() => {
-            setActiveBottomTab("worklogs");
-            document.getElementById("task-bottom-tabs")?.scrollIntoView({ behavior: "smooth" });
-          }}
-          priorities={priorities}
-          boardFeatures={boardFeatures}
-          customFields={customFields}
-        />
+        <div className="lg:col-span-4 space-y-4 self-start">
+          <TaskMetaSidebar
+            taskData={taskData}
+            setTaskData={setTaskData}
+            statuses={statuses}
+            members={members}
+            isEditingSubtask={isEditingSubtask}
+            today={today}
+            baseControlClasses={baseControlClasses}
+            handleChange={handleChange}
+            linkType={linkType}
+            setLinkType={setLinkType}
+            targetTaskId={targetTaskId}
+            setTargetTaskId={setTargetTaskId}
+            workspaceTasks={workspaceTasks}
+            linking={linking}
+            links={parentTaskData.links || []}
+            onAddLink={handleAddLink}
+            onRemoveLink={handleRemoveLink}
+            createdAt={parentTaskData.createdAt}
+            timeLogged={parentTaskData.timeLogged || 0}
+            onLogTimeClick={() => {
+              setActiveBottomTab("worklogs");
+              document.getElementById("task-bottom-tabs")?.scrollIntoView({ behavior: "smooth" });
+            }}
+            priorities={priorities}
+            boardFeatures={boardFeatures}
+            customFields={customFields}
+          />
+
+          {!isEditingSubtask && (
+            <DevelopmentPanel
+              issueKey={issueKey}
+              issueType={taskData.issueType}
+              title={taskData.title}
+              development={parentTaskData.development}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

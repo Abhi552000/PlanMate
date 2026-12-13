@@ -112,6 +112,7 @@ export const sanitizeHtml = (raw = ""): string => {
 export const stripHtml = (raw = ""): string => {
   if (!raw) return "";
   const spaced = raw
+    .replace(/@\[([^\]]+)\]\(user:[^)]+\)/g, "@$1")
     .replace(/<\/?(p|div|li|br|h[1-6]|blockquote|pre|tr)\b[^>]*>/gi, " ")
     .replace(/\u00a0/g, " ");
   if (typeof window === "undefined" || typeof DOMParser === "undefined") {
