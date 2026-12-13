@@ -41,10 +41,10 @@ export const OrgListTable: React.FC<OrgListTableProps> = ({
       data={organizations}
       loading={tableLoading}
       emptyMessage={ORG_TABLE_TEXTS.EMPTY_MATCH_SUBTITLE}
-      className="border-sky-100 dark:border-gray-800 transition-colors"
+      className="border-slate-200/80 dark:border-slate-800 transition-colors"
       pagination={{ currentPage, totalPages, onPageChange }}
       header={
-        <div className="p-4 sm:p-5 border-b border-sky-100 dark:border-gray-800 flex flex-col md:flex-row md:items-center justify-between gap-3.5 bg-gray-50/50 dark:bg-gray-900/50">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3.5 bg-white dark:bg-slate-900">
           <div>
             <h3 className="text-sm font-bold text-gray-800 dark:text-gray-200">
               {ORG_TABLE_TEXTS.DIRECTORY_TITLE}

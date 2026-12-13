@@ -251,9 +251,8 @@ export const addOrganizationMember = async (req, res) => {
     if (currentActive >= maxAllowed) {
       return res.status(HttpStatus.FORBIDDEN).json({
         success: false,
-        message: `Team size limit reached (${currentActive}/${maxAllowed} members) for your ${
-          org.subscription?.planName || "Starter"
-        } plan. Please upgrade your subscription to add more members.`,
+        message: `Team size limit reached (${currentActive}/${maxAllowed} members) for your ${org.subscription?.planName || "Starter"
+          } plan. Please upgrade your subscription to add more members.`,
       });
     }
 
@@ -780,9 +779,8 @@ export const updateUserStatus = async (req, res) => {
       if (currentActive >= maxAllowed) {
         return res.status(HttpStatus.FORBIDDEN).json({
           success: false,
-          message: `Cannot activate user. Plan member limit of ${maxAllowed} reached for ${
-            org?.subscription?.planName || "Starter"
-          }. Upgrade your subscription to allow more members.`,
+          message: `Cannot activate user. Plan member limit of ${maxAllowed} reached for ${org?.subscription?.planName || "Starter"
+            }. Upgrade your subscription to allow more members.`,
         });
       }
     }
@@ -1497,12 +1495,39 @@ export const getAllPaymentsForSysAdmin = async (req, res) => {
       ];
     }
 
-    const payments = await Payment.find(filter)
-      .populate("organization", "name slug")
-      .sort({ paidAt: -1 })
-      .lean();
+    const pageNum = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limitNum = Math.max(1, Math.min(100, parseInt(req.query.limit, 10) || 10));
+    const skip = (pageNum - 1) * limitNum;
 
-    res.json({ success: true, payments, total: payments.length });
+    const [payments, total, revenueAgg] = await Promise.all([
+      Payment.find(filter)
+        .populate("organization", "name slug")
+        .sort({ paidAt: -1 })
+        .skip(skip)
+        .limit(limitNum)
+        .lean(),
+      Payment.countDocuments(filter),
+      Payment.aggregate([
+        { $match: filter },
+        { $group: { _id: null, totalRevenue: { $sum: { $ifNull: ["$amount", 0] } } } },
+      ]),
+    ]);
+
+    const totalRevenue = revenueAgg[0]?.totalRevenue || 0;
+    const totalPages = Math.max(1, Math.ceil(total / limitNum));
+
+    res.json({
+      success: true,
+      payments,
+      total,
+      totalRevenue,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        totalPages,
+      },
+    });
   } catch (error) {
     console.error("All payments error:", error);
     res

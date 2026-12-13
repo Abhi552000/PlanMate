@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   History,
   RotateCw,
@@ -30,6 +30,9 @@ export const SysAdminPaymentsView: React.FC = () => {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [cycleFilter, setCycleFilter] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalRevenue, setTotalRevenue] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const isInitialLoadRef = useRef(true);
 
@@ -57,13 +60,22 @@ export const SysAdminPaymentsView: React.FC = () => {
       }
 
       try {
-        const params: Record<string, any> = {};
+        const params: Record<string, any> = {
+          page: currentPage,
+          limit: ITEMS_PER_PAGE,
+        };
         if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
         if (cycleFilter !== "all") params.billingCycle = cycleFilter;
 
         const res = await orgService.getAllPaymentsForAdmin(params);
         if (res?.success) {
           setPayments(res.payments || []);
+          setTotalCount(res.pagination?.total ?? res.total ?? (res.payments || []).length);
+          setTotalPages(res.pagination?.totalPages ?? 1);
+          setTotalRevenue(
+            res.totalRevenue ??
+              (res.payments || []).reduce((acc: number, p: any) => acc + (p.amount || 0), 0)
+          );
         }
       } catch (err: any) {
         toast.error(err?.response?.data?.message || SYSADMIN_PAYMENTS_TEXTS.ERR_LOAD_PAYMENTS);
@@ -74,7 +86,7 @@ export const SysAdminPaymentsView: React.FC = () => {
         setRefreshing(false);
       }
     },
-    [debouncedSearch, cycleFilter]
+    [debouncedSearch, cycleFilter, currentPage]
   );
 
   useEffect(() => {
@@ -88,16 +100,7 @@ export const SysAdminPaymentsView: React.FC = () => {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Aggregate stats
-  const totalRevenue = useMemo(() => {
-    return payments.reduce((acc, p) => acc + (p.amount || 0), 0);
-  }, [payments]);
-
-  const totalPages = Math.max(1, Math.ceil(payments.length / ITEMS_PER_PAGE));
-  const paginatedPayments = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return payments.slice(start, start + ITEMS_PER_PAGE);
-  }, [payments, currentPage]);
+  // Backend already paginates `payments`
 
   if (loading) {
     return (
@@ -205,7 +208,7 @@ export const SysAdminPaymentsView: React.FC = () => {
             <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">
               {SYSADMIN_PAYMENTS_TEXTS.STAT_TOTAL_TXNS}
             </p>
-            <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">{payments.length}</p>
+            <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">{totalCount}</p>
           </div>
           <div className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-950/50 flex items-center justify-center text-sky-500">
             <History className="w-5 h-5" />
@@ -241,7 +244,7 @@ export const SysAdminPaymentsView: React.FC = () => {
 
       {/* PAYMENTS TABLE */}
       <DataTable
-        data={paginatedPayments}
+        data={payments}
         loading={tableLoading}
         emptyMessage={SYSADMIN_PAYMENTS_TEXTS.EMPTY_PAYMENTS}
         rowKey={(p: any) => p._id || p.transactionId || Math.random().toString()}
