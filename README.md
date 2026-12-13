@@ -78,8 +78,10 @@ PlanMate adopts a decoupled client-server architecture with a **React 19 + TypeS
 - **Issue Types**: Support for `Story`, `Task`, `Bug`, and `Epic`.
 - **Jira-Style Rich Text Editor (HTML)**: Zero-dependency HTML editor with formatting toolbar (bold, italic, underline, strikethrough, heading, bullet/numbered lists, blockquote, code block, link, inline image attach, clear formatting), inline `@mentions`, and built-in XSS HTML sanitization (`htmlSanitizer.ts`).
 - **Click-to-Edit Description**: Issue descriptions display cleanly as formatted HTML by default; clicking the text (or `Edit`) opens the rich-text editor with `Save` and `Cancel`.
-- **Rich Comments with Inline Images**: Write formatted comments with inline images (paste via `Cmd/Ctrl + V` or toolbar attach button) mixed naturally between text (`text → image → text`). Base64 images automatically upload to Cloudinary on save, and clicking any posted image opens an in-page lightbox preview.
+- **Rich Comments with Inline Images & `@mentions`**: Write formatted comments with inline images (paste via `Cmd/Ctrl + V` or toolbar attach button) mixed naturally between text (`text → image → text`). Base64 images automatically upload to Cloudinary on save, clicking any posted image opens an in-page lightbox preview, and stored `@[Name](user:id)` tokens render cleanly as `@Name` badges.
+- **Clean Card & Calendar Previews**: Task cards and calendar items strip HTML markup and mention tokens automatically (`stripHtml`) so descriptions always preview as clean plain text.
 - **Cloudinary File Attachments & In-Page Lightbox Viewer**: Upload images, videos, PDFs, and documents (up to 10 MB) on any task via zero-dependency signed Cloudinary REST API (`backend/utils/cloudinary.js`). Clicking an attachment opens a Jira-style lightbox modal directly inside the issue detail page with inline HTML5 `<video controls>` playback, full-size image viewing, embedded PDF preview, keyboard navigation (`Esc`, `←`, `→`), direct download, and delete.
+- **Multi-Tenant GitHub Integration & Development Panel**: Every organization connects its own GitHub account/repositories in **Workspace Settings → GitHub Integration** with a unique per-org Webhook Payload URL (`/api/integrations/github/webhook/:orgId`) and HMAC-SHA256 Webhook Secret (strictly isolated and excluded from non-admin responses). Ticket keys (e.g. `SIT-96`) in branch names, commit messages, and PR titles automatically link under each task's **Development** panel and **Activity** timeline, with optional auto-status transitions (`In Progress` on branch/PR open, `Done` on PR merge) and Jira-style branch name / `git checkout -b` suggestions.
 - **Jira-Style Navigation & Inline Assignee**: In the Dashboard list view and Kanban board, clicking only the **ticket key** opens issue details. The Dashboard list supports inline assignee changing via a floating avatar popover (`InlineAssigneeSelect.tsx`), and status updates use clean neutral inline dropdowns.
 - **Estimation & Work Logs**: Original estimation, time logged, remaining estimate, and detailed work logs.
 - **Interactive Subtasks**: Subtask creation, status toggles, and detail view drills.
@@ -378,6 +380,8 @@ All non-public endpoints require an `Authorization: Bearer <token>` header verif
 | **Notifications**| `/api/notifications` | `GET` | Authenticated | Fetch user notifications |
 | | `/api/notifications/read-all` | `PUT` | Authenticated | Mark all notifications as read |
 | | `/api/notifications/:id/read` | `PUT` | Authenticated | Mark single notification as read |
+| **GitHub Integration** | `/api/integrations/github/settings` | `GET / PUT` | Org Admin | Manage per-org GitHub webhook settings, secret & repos |
+| | `/api/integrations/github/webhook/:orgId` | `POST` | HMAC-SHA256 | Receive GitHub `ping`, `create`, `push`, and `pull_request` events |
 
 ---
 
