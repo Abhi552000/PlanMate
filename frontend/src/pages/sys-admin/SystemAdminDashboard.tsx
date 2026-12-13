@@ -4,14 +4,13 @@ import {
   Plus,
   Building,
   CheckCircle2,
-  XCircle,
+  Users,
+  Layers,
 } from "lucide-react";
 import { SystemAdminDashboardProps } from "../../types";
 import {
   ADD_BUTTON,
   HEADER,
-  STAT_CARD,
-  ICON_WRAPPER,
   LABEL_CLASS,
   VALUE_CLASS,
 } from "../../assets/dummy";
@@ -120,28 +119,60 @@ const SystemAdminDashboard: React.FC<SystemAdminDashboardProps> = ({ onLogout, u
     return (
       <div className="h-screen h-[100dvh] bg-gray-50 dark:bg-gray-950 flex flex-col overflow-hidden">
         <SysAdminHeader user={user} onLogout={onLogout} />
-        <main className="px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8 flex-1 w-full space-y-6 animate-pulse overflow-y-auto min-h-0">
-          <div className="flex justify-between items-center">
-            <div className="space-y-2">
-              <div className="h-7 w-56 rounded bg-slate-200 dark:bg-slate-800" />
-              <div className="h-4 w-80 rounded bg-slate-100 dark:bg-slate-800/60" />
-            </div>
-            <div className="h-9 w-36 rounded-lg bg-slate-200 dark:bg-slate-800" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-4 md:mb-6">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className={`${STAT_CARD} border-slate-200 dark:border-slate-800`}>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-slate-200 dark:bg-slate-800" />
-                  <div className="space-y-1.5 flex-1">
-                    <div className="h-3 w-16 rounded bg-slate-100 dark:bg-slate-800" />
-                    <div className="h-5 w-10 rounded bg-slate-200 dark:bg-slate-700" />
-                  </div>
-                </div>
-              </div>
+        <div className="flex-1 flex overflow-hidden min-h-0 animate-pulse select-none">
+          {/* Sidebar skeleton */}
+          <aside className="hidden lg:flex flex-col w-60 border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2 shrink-0">
+            {[1, 2, 3].map((item) => (
+              <div key={item} className="h-9 w-full rounded-lg bg-slate-100 dark:bg-slate-800/70" />
             ))}
-          </div>
-        </main>
+          </aside>
+
+          {/* Main content skeleton */}
+          <main className="px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8 flex-1 w-full space-y-6 overflow-y-auto min-h-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+              <div className="space-y-2">
+                <div className="h-7 w-64 rounded-lg bg-slate-200 dark:bg-slate-800" />
+                <div className="h-4 w-96 max-w-full rounded bg-slate-100 dark:bg-slate-800/60" />
+              </div>
+              <div className="h-9 w-44 rounded-lg bg-slate-200 dark:bg-slate-800 shrink-0" />
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {[1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 space-y-2"
+                >
+                  <div className="h-3 w-20 rounded bg-slate-100 dark:bg-slate-800" />
+                  <div className="h-6 w-12 rounded bg-slate-200 dark:bg-slate-700" />
+                </div>
+              ))}
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+              <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="h-4 w-44 rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-3 w-64 rounded bg-slate-100 dark:bg-slate-800/60" />
+                </div>
+                <div className="h-9 w-52 rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+              </div>
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {[1, 2, 3, 4, 5].map((row) => (
+                  <div key={row} className="px-5 py-3.5 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800" />
+                      <div className="h-4 w-36 rounded bg-slate-200 dark:bg-slate-800" />
+                    </div>
+                    <div className="h-4 w-24 rounded bg-slate-100 dark:bg-slate-800/60 hidden md:block" />
+                    <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800/60" />
+                    <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800/60" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </main>
+        </div>
       </div>
     );
   }
@@ -175,13 +206,13 @@ const SystemAdminDashboard: React.FC<SystemAdminDashboardProps> = ({ onLogout, u
           {activeTab === "organizations" && (
             <>
               {/* HEADER SECTION */}
-              <div className={HEADER}>
+              <div className={`${HEADER} border-b border-slate-200/80 dark:border-slate-800 pb-4`}>
                 <div className="min-w-0">
-                  <h1 className="text-lg md:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+                  <h1 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                     Organizations Administration
                   </h1>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 truncate">
-                    Manage tenant workspaces, representatives, resource utilization, and tenant credentials
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    Manage tenant workspaces, representatives, and platform usage
                   </p>
                 </div>
 
@@ -193,49 +224,31 @@ const SystemAdminDashboard: React.FC<SystemAdminDashboardProps> = ({ onLogout, u
                     }}
                     className={ADD_BUTTON}
                   >
-                    <Plus size={18} />
+                    <Plus size={16} />
                     Onboard Organization
                   </button>
                 </div>
               </div>
 
-              {/* STATS CARDS */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-4 md:mb-6">
-                <div className={`${STAT_CARD} border-sky-100 dark:border-gray-800 dark:bg-gray-900/60 backdrop-blur-sm`}>
-                  <div className="flex items-center gap-2 md:gap-3">
-                    <div className={`${ICON_WRAPPER} bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400`}>
-                      <Building className="w-4 h-4 md:w-5 md:h-5" />
+              {/* PLATFORM KPI CARDS */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {[
+                  { label: "Total Organizations", value: stats.total, icon: Building },
+                  { label: "Active Tenants", value: stats.active, icon: CheckCircle2 },
+                  { label: "Platform Users", value: stats.totalMembers, icon: Users },
+                  { label: "Platform Tasks", value: stats.totalTasks, icon: Layers },
+                ].map(({ label, value, icon: Icon }) => (
+                  <div
+                    key={label}
+                    className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className={LABEL_CLASS}>{label}</p>
+                      <Icon className="w-4 h-4 text-slate-400 shrink-0" />
                     </div>
-                    <div className="min-w-0">
-                      <p className={LABEL_CLASS}>Total Organizations</p>
-                      <p className={VALUE_CLASS}>{stats.total}</p>
-                    </div>
+                    <p className={`${VALUE_CLASS} mt-1.5`}>{value}</p>
                   </div>
-                </div>
-
-                <div className={`${STAT_CARD} border-sky-100 dark:border-gray-800 dark:bg-gray-900/60 backdrop-blur-sm`}>
-                  <div className="flex items-center gap-2 md:gap-3">
-                    <div className={`${ICON_WRAPPER} bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400`}>
-                      <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className={LABEL_CLASS}>Active Tenants</p>
-                      <p className={VALUE_CLASS}>{stats.active}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={`${STAT_CARD} border-sky-100 dark:border-gray-800 dark:bg-gray-900/60 backdrop-blur-sm`}>
-                  <div className="flex items-center gap-2 md:gap-3">
-                    <div className={`${ICON_WRAPPER} bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400`}>
-                      <XCircle className="w-4 h-4 md:w-5 md:h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className={LABEL_CLASS}>Inactive Tenants</p>
-                      <p className={VALUE_CLASS}>{stats.inactive}</p>
-                    </div>
-                  </div>
-                </div>
+                ))}
               </div>
 
 
