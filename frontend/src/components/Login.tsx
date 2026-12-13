@@ -79,7 +79,6 @@ export const Login: React.FC<LoginProps> = ({ onSubmit, onSwitchMode }) => {
         data.user.role === "system_admin" ? "/system-admin" : "/";
       setTimeout(() => navigate(targetPath), 1000);
     } catch (err: any) {
-      console.log("err", err);
       const resData = err?.response?.data;
       if (
         resData?.code === "SUBSCRIPTION_EXPIRED" ||

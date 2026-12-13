@@ -239,48 +239,74 @@ export const handleGitHubWebhook = async (req, res) => {
       }
     }
 
-    // 2. Push event (commits + branch)
+    // 2. Push event (batched lookup + single save per modified task)
     if (event === "push" && Array.isArray(payload.commits)) {
       const branchName = String(payload.ref || "").replace(/^refs\/heads\//, "");
       const branchUrl = buildGitHubBranchUrl(repoUrl, branchName);
 
-      for (const commit of payload.commits) {
-        const sha = String(commit.id || "");
+      const commitEntries = payload.commits.map((commit) => {
         const message = String(commit.message || "").split("\n")[0];
-        const author = String(commit.author?.name || commit.author?.username || "Unknown");
-        const commitUrl = String(commit.url || "");
-        const timestamp = commit.timestamp ? new Date(commit.timestamp) : new Date();
+        return {
+          sha: String(commit.id || ""),
+          message,
+          author: String(commit.author?.name || commit.author?.username || "Unknown"),
+          url: String(commit.url || ""),
+          timestamp: commit.timestamp ? new Date(commit.timestamp) : new Date(),
+          keys: extractTicketKeys(message, branchName),
+        };
+      }).filter((entry) => entry.keys.length > 0);
 
-        const keys = extractTicketKeys(message, branchName);
-        if (keys.length === 0) continue;
+      const allKeys = Array.from(new Set(commitEntries.flatMap((c) => c.keys)));
+      if (allKeys.length > 0) {
+        const tasks = await Task.find({ organization: org._id, key: { $in: allKeys } });
+        const modifiedTasks = [];
 
-        const tasks = await Task.find({ organization: org._id, key: { $in: keys } });
         for (const task of tasks) {
+          let modified = false;
           ensureTaskDev(task);
-          if (branchName && !task.development.branches.some((b) => b.name === branchName && b.repo === repoFullName)) {
-            task.development.branches.unshift({
-              name: branchName,
-              repo: repoFullName,
-              url: branchUrl,
-              createdAt: new Date(),
-            });
-            task.development.branches = task.development.branches.slice(0, MAX_BRANCHES_PER_TASK);
+
+          for (const commit of commitEntries) {
+            if (!commit.keys.includes(task.key)) continue;
+
+            if (
+              branchName &&
+              !task.development.branches.some(
+                (b) => b.name === branchName && b.repo === repoFullName
+              )
+            ) {
+              task.development.branches.unshift({
+                name: branchName,
+                repo: repoFullName,
+                url: branchUrl,
+                createdAt: new Date(),
+              });
+              task.development.branches = task.development.branches.slice(0, MAX_BRANCHES_PER_TASK);
+              modified = true;
+            }
+
+            if (commit.sha && !task.development.commits.some((c) => c.sha === commit.sha)) {
+              task.development.commits.unshift({
+                sha: commit.sha,
+                message: commit.message,
+                author: commit.author,
+                repo: repoFullName,
+                url: commit.url,
+                timestamp: commit.timestamp,
+              });
+              task.development.commits = task.development.commits.slice(0, MAX_COMMITS_PER_TASK);
+              appendHistory(task, "github_commit", "", `${commit.sha.slice(0, 7)} — ${commit.message}`);
+              modified = true;
+            }
           }
 
-          if (sha && !task.development.commits.some((c) => c.sha === sha)) {
-            task.development.commits.unshift({
-              sha,
-              message,
-              author,
-              repo: repoFullName,
-              url: commitUrl,
-              timestamp,
-            });
-            task.development.commits = task.development.commits.slice(0, MAX_COMMITS_PER_TASK);
-            appendHistory(task, "github_commit", "", `${sha.slice(0, 7)} — ${message}`);
-            await task.save();
-            updatedCount++;
+          if (modified) {
+            modifiedTasks.push(task.save());
           }
+        }
+
+        if (modifiedTasks.length > 0) {
+          await Promise.all(modifiedTasks);
+          updatedCount += modifiedTasks.length;
         }
       }
     }

@@ -143,18 +143,20 @@ const Profile: React.FC<ProfileProps> = ({ setCurrentUser, onLogout }) => {
     return (
       <div className="w-full space-y-6 font-sans animate-pulse select-none">
         <div className="border-b border-gray-200 dark:border-gray-800 pb-4 space-y-2">
-          <div className="h-6 w-40 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-7 w-44 rounded-lg bg-slate-200 dark:bg-slate-800" />
           <div className="h-3.5 w-64 rounded bg-slate-100 dark:bg-slate-800/60" />
         </div>
-        {[1, 2].map((i) => (
-          <div key={i} className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-2">
-              <div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-800" />
-              <div className="h-3 w-48 rounded bg-slate-100 dark:bg-slate-800/60" />
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="flex flex-col gap-3">
+            <div className="space-y-1.5">
+              <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="h-3 w-56 rounded bg-slate-100 dark:bg-slate-800/60" />
             </div>
-            <div className="md:col-span-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg p-5 space-y-4">
-              <div className="h-9 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
-              <div className="h-9 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+            <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg p-5 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="h-9 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+                <div className="h-9 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+              </div>
             </div>
           </div>
         ))}

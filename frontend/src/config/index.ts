@@ -1,11 +1,12 @@
 import axios, { InternalAxiosRequestConfig, AxiosResponse } from "axios";
 
-const baseURL =
+export const API_BASE_URL = (
   ((import.meta as any).env?.VITE_ENDPOINT_HTTPS as string) ||
-  "http://localhost:4000";
+  "http://localhost:4000"
+).replace(/\/+$/, "");
 
 const axiosInstance = axios.create({
-  baseURL,
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },

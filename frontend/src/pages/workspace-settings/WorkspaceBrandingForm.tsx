@@ -1,5 +1,4 @@
 import React from "react";
-import { Building } from "lucide-react";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
 import { WorkspaceBrandingFormExtendedProps } from "../../types";
@@ -13,48 +12,52 @@ export const WorkspaceBrandingForm: React.FC<WorkspaceBrandingFormExtendedProps>
   dynamicDescription,
 }) => {
   return (
-    <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-xl border border-sky-100/50 dark:border-slate-800 shadow-sm">
-      <form onSubmit={handleUpdateOrg} className="space-y-4">
-        <div className="flex items-center justify-between border-b border-sky-100/60 dark:border-slate-800 pb-3 mb-4">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              {WORKSPACE_SETTINGS_TEXTS.BRANDING_TITLE}
-            </h3>
-          </div>
-          <Button
-            type="submit"
-            loading={savingOrg}
-            icon={<Building className="w-4.5 h-4.5" />}
-            size="md"
-          >
-            {WORKSPACE_SETTINGS_TEXTS.BTN_SAVE_CHANGES}
-          </Button>
+    <form
+      onSubmit={handleUpdateOrg}
+      className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden"
+    >
+      <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+            {WORKSPACE_SETTINGS_TEXTS.BRANDING_TITLE}
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {dynamicDescription || WORKSPACE_SETTINGS_TEXTS.BRANDING_DESC}
+          </p>
+        </div>
+        <Button type="submit" loading={savingOrg} size="sm" className="self-start sm:self-auto">
+          {WORKSPACE_SETTINGS_TEXTS.BTN_SAVE_CHANGES}
+        </Button>
+      </div>
+
+      <div className="p-6 space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <Input
+            label={WORKSPACE_SETTINGS_TEXTS.LABEL_WORKSPACE_NAME}
+            type="text"
+            name="name"
+            value={orgData.name}
+            onChange={handleOrgChange}
+            placeholder={WORKSPACE_SETTINGS_TEXTS.PLACEHOLDER_WORKSPACE_NAME}
+            required
+          />
+          <div className="hidden lg:block" />
         </div>
 
-        <Input
-          label={WORKSPACE_SETTINGS_TEXTS.LABEL_WORKSPACE_NAME}
-          type="text"
-          name="name"
-          value={orgData.name}
-          onChange={handleOrgChange}
-          placeholder={WORKSPACE_SETTINGS_TEXTS.PLACEHOLDER_WORKSPACE_NAME}
-          required
-        />
-
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
             {WORKSPACE_SETTINGS_TEXTS.LABEL_DESCRIPTION}
           </label>
           <textarea
             name="description"
             value={orgData.description}
             onChange={handleOrgChange}
-            rows={4}
-            className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-white dark:bg-slate-900/50 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all duration-200 text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
+            rows={3}
+            className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-colors text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             placeholder={WORKSPACE_SETTINGS_TEXTS.PLACEHOLDER_DESCRIPTION}
           />
         </div>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 };

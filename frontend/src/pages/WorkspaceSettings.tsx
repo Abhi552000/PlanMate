@@ -338,31 +338,82 @@ const WorkspaceSettings = () => {
   if (loading) {
     return (
       <div className="w-full space-y-6 font-sans animate-pulse select-none">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-100/50 dark:border-slate-800 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-slate-200 dark:bg-slate-800 shrink-0" />
+        {/* Header */}
+        <div className="border-b border-slate-200/80 dark:border-slate-800 pb-4 space-y-2">
+          <div className="h-7 w-48 rounded-lg bg-slate-200 dark:bg-slate-800" />
+          <div className="h-4 w-80 max-w-full rounded bg-slate-100 dark:bg-slate-800/60" />
+        </div>
+
+        {/* 1. Workspace Branding Skeleton */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="h-6 w-48 rounded-lg bg-slate-200 dark:bg-slate-800" />
-              <div className="h-3.5 w-72 rounded bg-slate-100 dark:bg-slate-800/60" />
+              <div className="h-4 w-36 rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="h-3 w-64 max-w-full rounded bg-slate-100 dark:bg-slate-800/60" />
+            </div>
+            <div className="h-8 w-28 rounded-lg bg-slate-200 dark:bg-slate-800 shrink-0" />
+          </div>
+          <div className="p-6 space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <div className="h-3 w-28 rounded bg-slate-200 dark:bg-slate-800" />
+                <div className="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <div className="h-3 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="h-20 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-slate-900 border border-sky-100/60 dark:border-slate-800 p-6 rounded-xl shadow-xs space-y-4">
-            <div className="h-5 w-40 rounded bg-slate-200 dark:bg-slate-800" />
-            <div className="space-y-3">
-              <div className="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800" />
-              <div className="h-24 w-full rounded-lg bg-slate-100 dark:bg-slate-800" />
+        {/* 2. GitHub Integration Skeleton */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="h-4 w-40 rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="h-3 w-72 max-w-full rounded bg-slate-100 dark:bg-slate-800/60" />
             </div>
+            <div className="h-5 w-32 rounded-full bg-slate-200 dark:bg-slate-800 shrink-0" />
           </div>
-          <div className="bg-white dark:bg-slate-900 border border-sky-100/60 dark:border-slate-800 p-6 rounded-xl shadow-xs space-y-4">
-            <div className="h-5 w-36 rounded bg-slate-200 dark:bg-slate-800" />
-            <div className="space-y-2">
-              {[1, 2, 3].map((s) => (
-                <div key={s} className="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+          <div className="p-6 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="space-y-1.5">
+                  <div className="h-3 w-32 rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-9 w-full rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+                </div>
               ))}
             </div>
+          </div>
+        </div>
+
+        {/* 3. Environment Boards & Workflows Skeleton */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="h-4 w-52 rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="h-3 w-64 max-w-full rounded bg-slate-100 dark:bg-slate-800/60" />
+            </div>
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-48 rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+              <div className="h-8 w-24 rounded-lg bg-slate-200 dark:bg-slate-800" />
+            </div>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {[1, 2, 3].map((row) => (
+              <div key={row} className="px-6 py-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-4 w-4 rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-5 w-12 rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-4 w-36 rounded bg-slate-100 dark:bg-slate-800/60" />
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="h-7 w-7 rounded bg-slate-100 dark:bg-slate-800/60" />
+                  <div className="h-7 w-7 rounded bg-slate-100 dark:bg-slate-800/60" />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -372,18 +423,16 @@ const WorkspaceSettings = () => {
   return (
     <div className="w-full space-y-6 font-sans">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-100/50 dark:border-slate-800 pb-4">
-        <div>
-          <h1 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">
-            {WORKSPACE_SETTINGS_TEXTS.PAGE_TITLE}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {WORKSPACE_SETTINGS_TEXTS.PAGE_SUBTITLE}
-          </p>
-        </div>
+      <div className="border-b border-slate-200/80 dark:border-slate-800 pb-4">
+        <h1 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+          {WORKSPACE_SETTINGS_TEXTS.PAGE_TITLE}
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          {WORKSPACE_SETTINGS_TEXTS.PAGE_SUBTITLE}
+        </p>
       </div>
 
-      {/* 1. Workspace General Branding Form */}
+      {/* 1. Workspace Branding */}
       <WorkspaceBrandingForm
         orgData={orgData}
         savingOrg={savingOrg}
@@ -392,7 +441,10 @@ const WorkspaceSettings = () => {
         dynamicDescription={dynamicDescriptions.general}
       />
 
-      {/* 2. Environment Boards & Workflows (Accordion List with Selector Dropdown & Modify/Delete Icons) */}
+      {/* 2. GitHub Integration (Per-Organization Multi-Tenant Webhook) */}
+      <GitHubIntegrationCard />
+
+      {/* 3. Environment Boards & Workflows (Collapsible List — Last Section) */}
       <BoardManagementPanel
         selectedBoard={selectedBoard}
         onSelectBoard={(board) => setSelectedBoard(board)}
@@ -411,9 +463,6 @@ const WorkspaceSettings = () => {
         onCustomFieldsUpdated={handleCustomFieldsUpdated}
         dynamicDescriptions={dynamicDescriptions}
       />
-
-      {/* 3. GitHub Integration (Per-Organization Multi-Tenant Webhook) */}
-      <GitHubIntegrationCard />
 
       {/* Delete Status Confirmation Modal */}
       <ConfirmDeleteStatusModal
