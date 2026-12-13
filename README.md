@@ -124,12 +124,13 @@ PlanMate adopts a decoupled client-server architecture with a **React 19 + TypeS
 - **System-Wide Billing Audit**: Consolidated revenue statistics and transaction logs across all tenants.
 - **Plan Catalog Editor**: Create, update, or remove subscription tiers directly from the UI.
 
-### 9. 🏢 Multi-Tenant Organization & Role-Based Access Control (RBAC)
-- **Role Hierarchy**: System Administrator (`system_admin`), Organization Administrator (`org-admin`), and Member (`member`).
-- **Custom Roles & Granular Permissions**: Configurable permissions per role (`tickets`, `boards`, `sprints`, `team`, `settings`, `roles`, `timeTracking`, `auditLogs`, `workload`, `velocity`) with permission-aware UI hiding.
+### 9. 🏢 Multi-Tenant Organization, Environment Boards & RBAC
+- **Multi-Environment Boards**: Create, configure, and switch between multiple boards per workspace (`SIT`, `UAT`, `DEV`, `STAGING`, `PROD`, `OTHER`) with independent ticket keys, statuses, priorities, custom fields, and board feature toggles (`storyPoints`, `timeTracking`, `dueDates`, `labels`, `subtasks`, `issueLinking`).
+- **Role Hierarchy**: System Administrator (`system_admin`), Organization Administrator (`org_admin`), and Member (`member`).
+- **Custom Roles & Granular Permissions**: Configurable permissions per role (`tickets`, `boards`, `sprints`, `team`, `settings`, `roles`, `timeTracking`, `auditLogs`, `workload`, `velocity`) enforced by `checkPermission` RBAC middleware and permission-aware UI hiding.
 - **Bulk Role Assignment**: Multi-select checkboxes and inline bulk role assignment bar in the Organization Admin team table.
 - **Organization-Wide Audit Logs**: Admin-only `/audit-logs` page tracking ticket, worklog, and role activities across the organization with Audit Type, From/To Date (max 1-month range), search filter, backend pagination, and Excel/PDF export.
-- **Custom Workflows**: Define and manage custom task statuses per organization.
+- **Custom Fields, Statuses & Priorities**: Define and manage custom statuses, priority levels, and typed custom fields (`text`, `number`, `dropdown`, `date`) per board/organization.
 - **Member Onboarding**: Organization signup, member invitation, user activation/deactivation.
 
 ### 10. 🎨 Unified Design System & UX Standards
@@ -214,25 +215,42 @@ PlanMate/
 │   ├── config/                     # Database connection setup (db.js)
 │   ├── constants/                  # Server-side constants & defaults
 │   ├── controllers/                # Request handlers & business logic
+│   │   ├── boardController.js      # Multi-environment boards CRUD
 │   │   ├── epicController.js       # Epic CRUD & task linkage
+│   │   ├── githubController.js     # Per-org GitHub settings & webhook handler
 │   │   ├── notificationController.js# User notifications management
-│   │   ├── organizationController.js# Tenant, members, roles, statuses
+│   │   ├── organizationController.js# Tenant, members, billing, customization
+│   │   ├── planController.js       # Subscription plan catalog CRUD
+│   │   ├── roleController.js       # Custom roles, RBAC assignment & audit logs
 │   │   ├── sprintController.js     # Sprint lifecycle (start, complete, soft-close)
-│   │   ├── taskContoller.js        # Tasks, comments, subtasks, worklogs, history
+│   │   ├── taskContoller.js        # Tasks, comments, attachments, worklogs, reports
 │   │   └── userController.js       # Authentication, registration, profile
 │   ├── middleware/                 # Auth verification, error handling, RBAC
+│   │   ├── asyncHandler.js         # Async route error wrapper
 │   │   ├── auth.js                 # JWT token validation
 │   │   ├── errorHandler.js         # Centralized error handler
+│   │   ├── rbac.js                 # Granular permission middleware
 │   │   └── subscriptionCheck.js    # Operational route guard enforcing active subscription
 │   ├── models/                     # Mongoose Schemas & Models
+│   │   ├── auditLogModel.js
+│   │   ├── boardModel.js
 │   │   ├── epicModel.js
 │   │   ├── notificationModel.js
 │   │   ├── organizationModel.js
+│   │   ├── paymentModel.js
+│   │   ├── planModel.js
+│   │   ├── roleModel.js
 │   │   ├── sprintModel.js
 │   │   ├── taskModel.js
 │   │   └── userModel.js
 │   ├── routes/                     # Express route definitions
+│   ├── utils/                      # Server helpers (zero extra deps)
+│   │   ├── cloudinary.js           # Signed Cloudinary REST upload/delete
+│   │   ├── githubHelper.js         # HMAC-SHA256 verification & key extraction
+│   │   ├── keyGenerator.js         # Ticket & board key generator
+│   │   └── subscriptionHelper.js   # Subscription status & renewal helpers
 │   ├── server.js                   # Application entry point & middleware registration
+│   ├── .env.example                # Environment variable template
 │   ├── package.json
 │   └── vercel.json                 # Backend serverless deployment config
 │
@@ -240,13 +258,14 @@ PlanMate/
 │   ├── src/
 │   │   ├── components/             # Reusable & feature UI components
 │   │   │   ├── analytics/          # Chart widgets & metric cards
+│   │   │   ├── common/             # CommandPalette, RichTextEditor, InlineAssigneeSelect, SubscriptionExpiredModal
 │   │   │   ├── kanban/             # Board columns, drag items, search
 │   │   │   ├── navbar/             # Navigation header & notification dropdown
 │   │   │   ├── task-modal/         # Task modal tabs (General, Subtasks, Activity, Comments)
-│   │   │   ├── ui/                 # Reusable buttons, inputs, modals
+│   │   │   ├── ui/                 # Reusable buttons, inputs, modals, DataTable<T>
 │   │   │   ├── KanbanBoard.tsx
 │   │   │   ├── AnalyticsDashboard.tsx
-│   │   │   └── MentionInput.tsx    # Rich comment editor with @user suggestions
+│   │   │   └── MentionInput.tsx    # Mention autocomplete input
 │   │   ├── config/                 # Environment & global app config
 │   │   ├── constants/              # Centralized route strings & UI messages
 │   │   │   ├── routes.ts           # Centralized API_ROUTES mapping
@@ -267,17 +286,22 @@ PlanMate/
 │   │   │   └── SystemAdminRoute.tsx
 │   │   ├── services/               # Centralized API Service Layer
 │   │   │   ├── authService.ts      # Authentication API calls
-│   │   │   ├── taskService.ts      # Task & analytics API calls
+│   │   │   ├── boardService.ts     # Multi-environment boards API calls
+│   │   │   ├── githubService.ts    # Per-org GitHub integration API calls
+│   │   │   ├── taskService.ts      # Task, attachments, worklogs & report API calls
 │   │   │   ├── backlogService.ts   # Backlog, Sprint, Epic API calls
-│   │   │   ├── orgService.ts       # Organization & member API calls
+│   │   │   ├── orgService.ts       # Organization, members & billing API calls
+│   │   │   ├── planService.ts      # Subscription plan catalog API calls
+│   │   │   ├── roleService.ts      # Custom roles & audit logs API calls
 │   │   │   └── notificationService.ts # Notification API calls
 │   │   ├── store/                  # Redux Store & Slices
 │   │   │   ├── index.ts            # Store configuration
 │   │   │   └── slices/             # authSlice, taskSlice, sprintSlice, epicSlice
 │   │   ├── types/                  # Centralized TypeScript interfaces
-│   │   │   ├── user.ts, task.ts, agile.ts, organization.ts, components.ts
+│   │   │   ├── user.ts, task.ts, agile.ts, organization.ts, role.ts, components.ts
 │   │   │   └── index.ts            # Barrel exports
-│   │   └── utils/                  # Helper utilities (date formatters, text parsers)
+│   │   └── utils/                  # Helper utilities
+│   │       └── gitBranch.ts, htmlSanitizer.ts, mentions.ts, permissions.ts, statusUtils.ts, subscriptionUtils.ts
 │   ├── package.json
 │   ├── tsconfig.json
 │   ├── vite.config.js
@@ -338,6 +362,19 @@ PlanMate follows a strict **Centralized Service Layer Pattern**. Components and 
 - `markAsRead(notificationId)`: Marks a specific notification as read.
 - `markAllAsRead()`: Bulk updates all unread notifications to read.
 
+### 7. `boardService` (`src/services/boardService.ts`)
+- `getBoards()` / `getBoardById(id)`: Lists workspace environment boards and fetches board config.
+- `createBoard(data)` / `updateBoard(id, data)` / `deleteBoard(id)`: Manages boards, statuses, priorities, custom fields, and feature toggles.
+
+### 8. `roleService` (`src/services/roleService.ts`)
+- `getRoles()` / `createRole(data)` / `updateRole(id, data)` / `deleteRole(id)`: Manages custom RBAC roles and permission matrices.
+- `assignUserRole(userId, roleId)` / `bulkAssignUserRoles(userIds, roleId)`: Assigns roles individually or in bulk.
+- `getAuditLogs(params)`: Queries org-wide audit logs with date range, activity type, search, and pagination.
+
+### 9. `githubService` (`src/services/githubService.ts`)
+- `getSettings()`: Fetches the organization's GitHub webhook URL path, secret, repos, and last webhook event (Org Admin only).
+- `updateSettings(payload)`: Updates enable state, GitHub account label, repo allowlist, auto-transition setting, or regenerates the webhook secret.
+
 ---
 
 ## 🔗 API Endpoints Reference
@@ -351,10 +388,22 @@ All non-public endpoints require an `Authorization: Bearer <token>` header verif
 | | `/api/user/me` | `GET` | Authenticated | Retrieve active user session profile |
 | | `/api/user/profile` | `PUT` | Authenticated | Update user display profile |
 | | `/api/user/password` | `PUT` | Authenticated | Update account password |
+| **Boards** | `/api/boards` | `GET / POST` | Authenticated | List / create environment boards (`boards.view` / `boards.create`) |
+| | `/api/boards/:id` | `GET / PUT / DELETE` | Authenticated | Fetch, customize, or remove board |
+| **Roles & Audit** | `/api/roles` | `GET / POST` | RBAC | List / create custom organization roles |
+| | `/api/roles/:id` | `PUT / DELETE` | RBAC | Update or delete custom role |
+| | `/api/roles/assign/:userId` | `PUT` | RBAC | Assign role to a single user |
+| | `/api/roles/bulk-assign` | `PUT` | RBAC | Bulk assign role to multiple users |
+| | `/api/roles/audit-logs` | `GET` | RBAC | Paginated org-wide audit logs (max 31-day range) |
 | **Organization**| `/api/organization` | `GET / PUT` | Authenticated | Get or update current user's organization profile |
-| | `/api/organization/members` | `GET` | Authenticated | List organization team members |
+| | `/api/organization/members` | `GET / POST` | Authenticated | List or add organization team members |
+| | `/api/organization/users` | `GET` | Org Admin | Paginated team user directory |
+| | `/api/organization/users/:userId/status` | `PUT` | Org Admin | Approve, activate, or deactivate user |
 | | `/api/organization/public-list`| `GET` | Public | Public organization list for registration dropdown |
 | | `/api/organization/statuses` | `POST / DELETE` | Org Admin | Add or delete custom workflow statuses |
+| | `/api/organization/board-features` | `PUT` | Org Admin | Toggle optional board tools |
+| | `/api/organization/priorities` | `POST / DELETE` | Org Admin | Add or delete custom priority levels |
+| | `/api/organization/custom-fields` | `POST / DELETE` | Org Admin | Add or delete custom task fields |
 | | `/api/organization/all` | `GET` | Super Admin | List all tenant organizations |
 | | `/api/organization/:id/status` | `PUT` | Super Admin | Activate or deactivate organization instance |
 | | `/api/organization/onboard` | `POST` | Super Admin | Direct onboarding of a new organization instance |
@@ -362,6 +411,7 @@ All non-public endpoints require an `Authorization: Bearer <token>` header verif
 | | `/api/plans/admin/all` | `GET` | Super Admin | Retrieve all platform plans |
 | | `/api/plans` | `POST / PUT / DELETE` | Super Admin | Create, edit, or delete platform plans |
 | | `/api/organization/subscription` | `GET` | Org Admin | Fetch active subscription tier & seat quotas |
+| | `/api/organization/subscription-preview` | `GET` | Org Admin | Preview prorated upgrade details |
 | | `/api/organization/subscribe` | `POST` | Org Admin | Activate or upgrade subscription tier |
 | | `/api/organization/billing-history`| `GET` | Org Admin | Retrieve organization invoice history |
 | | `/api/organization/admin/payments` | `GET` | Super Admin | Platform-wide payment records audit |
@@ -372,10 +422,16 @@ All non-public endpoints require an `Authorization: Bearer <token>` header verif
 | **Tasks** | `/api/tasks/gp` | `GET / POST` | Authenticated | List workspace tasks / Create new issue |
 | | `/api/tasks/:id/gp` | `GET / PUT / DELETE` | Authenticated | Fetch, update, or remove task |
 | | `/api/tasks/gp/analytics` | `GET` | Authenticated | Burndown, velocity, and workload metrics |
+| | `/api/tasks/gp/worklogs/users` | `GET` | RBAC | Time tracking summary per user (`viewOwn`/`viewAll`) |
+| | `/api/tasks/gp/worklogs/users/:userId` | `GET` | RBAC | Detailed time logs for a specific user |
+| | `/api/tasks/gp/worklogs/export` | `GET` | RBAC | Export filtered time logs |
+| | `/api/tasks/gp/reports/workload` | `GET` | RBAC | Paginated Team Workload report (`workload.view`) |
+| | `/api/tasks/gp/reports/velocity` | `GET` | RBAC | Paginated Sprint Velocity report (`velocity.view`) |
 | | `/api/tasks/:id/comments` | `POST / DELETE` | Authenticated | Comment management (HTML, inline images, `@mentions`) |
 | | `/api/tasks/:id/attachments` | `POST` | Authenticated | Upload file attachment to Cloudinary |
 | | `/api/tasks/:id/attachments/:attachmentId` | `DELETE` | Authenticated | Delete attachment from task and Cloudinary |
 | | `/api/tasks/:id/worklogs` | `POST` | Authenticated | Log time worked against estimates |
+| | `/api/tasks/:id/worklogs/:workLogId` | `DELETE` | Authenticated | Delete a work log entry |
 | | `/api/tasks/:id/links` | `POST / DELETE` | Authenticated | Link or unlink task dependencies |
 | **Notifications**| `/api/notifications` | `GET` | Authenticated | Fetch user notifications |
 | | `/api/notifications/read-all` | `PUT` | Authenticated | Mark all notifications as read |
@@ -461,7 +517,7 @@ CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 #### Frontend Environment Configuration (`frontend/.env`)
 Create a `.env` file in the `frontend/` directory:
 ```env
-VITE_API_URL=http://localhost:4000
+VITE_ENDPOINT_HTTPS=http://localhost:4000
 ```
 
 ---
